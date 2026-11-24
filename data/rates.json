@@ -1,0 +1,77 @@
+{
+  "source": "In-app Language Models table (credits per 1M tokens, 1 credit = $0.01), 2026-11-24. MAI Code 2 and MAI Code 2 Flash use promo rates from the GitHub pricing docs, valid until May 17 2027 (standard rates after: $1/$5 and $0.10/$0.50)",
+  "models": {
+    "Claude Haiku 4.5": {
+      "in": 100,
+      "out": 500
+    },
+    "Claude Haiku 5.5": {
+      "in": 10,
+      "out": 50
+    },
+    "Claude Opus 5.5": {
+      "in": 400,
+      "out": 2000
+    },
+    "Claude Sonnet 5": {
+      "in": 200,
+      "out": 1000
+    },
+    "Claude Sonnet 5.5": {
+      "in": 200,
+      "out": 1000
+    },
+    "Gemini 3.8 Flash": {
+      "in": 75,
+      "out": 375
+    },
+    "Gemini 4 Argon": {
+      "in": 200,
+      "out": 1000
+    },
+    "Gemini 4 Neon": {
+      "in": 300,
+      "out": 1500
+    },
+    "GPT-5.3-Codex": {
+      "in": 175,
+      "out": 1400
+    },
+    "GPT-5.6 Luna": {
+      "in": 20,
+      "out": 120
+    },
+    "GPT-5.6 Sol": {
+      "in": 400,
+      "out": 2000
+    },
+    "GPT-6 Luna": {
+      "in": 10,
+      "out": 50
+    },
+    "GPT-6 Sol": {
+      "in": 200,
+      "out": 1000
+    },
+    "GPT-6.1 Sol": {
+      "in": 200,
+      "out": 1000
+    },
+    "GPT-6.1 Terra": {
+      "in": 100,
+      "out": 500
+    },
+    "GPT-6.2 Sol": {
+      "in": 200,
+      "out": 1000
+    },
+    "MAI Code 2": {
+      "in": 50,
+      "out": 250
+    },
+    "MAI Code 2 Flash": {
+      "in": 5,
+      "out": 25
+    }
+  }
+}

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IKEA Model Tracker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>IKEA Model Tracker</h1>
+    <p class="sub">Copilot models we can use, ranked by quality (Artificial Analysis Intelligence Index) and cost per benchmark task.</p>
+    <p class="meta" id="meta"></p>
+  </header>
+
+  <main>
+    <section>
+      <h2>Recommendations</h2>
+      <div id="cards" class="cards"></div>
+    </section>
+
+    <section>
+      <h2>Quality vs cost</h2>
+      <div id="chart"></div>
+      <p class="hint">Cost per task is AA's measured cost of one benchmark task at Copilot rates. Dashed line = cost/quality frontier.</p>
+    </section>
+
+    <section>
+      <h2>All settings</h2>
+      <div class="controls">
+        <input id="search" type="search" placeholder="Filter by model or setting">
+        <select id="status">
+          <option value="">All recommendations</option>
+          <option value="yes">Yes</option>
+          <option value="situational">Situational</option>
+          <option value="try">Try</option>
+          <option value="avoid">Avoid</option>
+        </select>
+        <label><input id="frontier" type="checkbox"> Frontier only</label>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-sort="label">Model / setting</th>
+              <th data-sort="index">Index</th>
+              <th data-sort="cost">$ / task</th>
+              <th data-sort="minutes">Min / task</th>
+              <th>Input</th>
+              <th>Cached</th>
+              <th>Output</th>
+              <th data-sort="status">Recommendation</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Scores and cost per task: <a href="https://artificialanalysis.ai/leaderboards/providers">Artificial Analysis</a>.
+    Copilot rates: our org cost table (<span id="rate-source"></span>).
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
