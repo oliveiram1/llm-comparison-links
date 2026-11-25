@@ -3,21 +3,39 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>IKEA Model Tracker — Custom AI Cost &amp; Artificial Analysis</title>
+  <title>Model Tracker — Custom AI Benchmarks &amp; Cost Analysis</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="site-header">
-    <div class="header-main">
-      <div>
-        <h1>IKEA Model Tracker</h1>
-        <p class="sub">Static AI model cost tracker mapped against <a href="https://artificialanalysis.ai/" target="_blank" rel="noopener noreferrer">Artificial Analysis</a> benchmarks.</p>
-        <p class="meta" id="meta">Loading static data…</p>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="2" width="20" height="20" rx="5" fill="#8842fd" fill-opacity="0.18" stroke="#8842fd" stroke-width="1.6"/>
+            <circle cx="8.5" cy="14.5" r="2" fill="#a78bfa"/>
+            <circle cx="13" cy="10" r="2.2" fill="#8842fd"/>
+            <circle cx="17" cy="7.5" r="2" fill="#34d399"/>
+            <path d="M8.5 14.5L13 10L17 7.5" stroke="#c4b5fd" stroke-width="1.4" stroke-dasharray="2.5 2"/>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1>IKEA Model Tracker</h1>
+            <span class="brand-pill">AA Style</span>
+          </div>
+          <p class="meta" id="meta">Loading model data…</p>
+        </div>
       </div>
-      <div class="header-actions">
+
+      <div class="topbar-actions">
+        <button id="aa-status-pill" type="button" class="status-pill" data-action="open-settings" title="Artificial Analysis static cache status">
+          <span class="status-dot" id="aa-status-dot"></span>
+          <span id="aa-status-text">Checking cache…</span>
+        </button>
         <button id="btn-add-model" type="button" class="btn btn-primary">+ Add Model</button>
-        <button id="btn-sync-aa" type="button" class="btn btn-secondary">Sync AA (Browser)</button>
-        <button id="btn-open-settings" type="button" class="btn btn-ghost">Cache &amp; Settings</button>
+        <button id="btn-sync-aa" type="button" class="btn btn-secondary">Sync AA</button>
+        <button id="btn-open-settings" type="button" class="btn btn-ghost">Settings</button>
       </div>
     </div>
   </header>
@@ -25,73 +43,102 @@
   <main>
     <div id="status-banner" class="banner hidden" role="status" aria-live="polite"></div>
 
-    <section class="status-grid" aria-label="Artificial Analysis static cache status">
-      <div class="status-card">
-        <div class="status-label">AA Cache Source</div>
-        <div class="status-value" id="stat-cache-source">Checking…</div>
-        <div class="status-detail" id="stat-cache-source-detail"></div>
-      </div>
-      <div class="status-card">
-        <div class="status-label">Weekly Benchmark Cache (7d)</div>
-        <div class="status-value" id="stat-cache">Not synced</div>
-        <div class="status-detail" id="stat-cache-detail"></div>
-      </div>
-      <div class="status-card">
-        <div class="status-label">Rate-Limit Quota (<code>X-RateLimit-*</code>)</div>
-        <div class="status-value" id="stat-ratelimit">—</div>
-        <div class="status-detail" id="stat-ratelimit-detail"></div>
-      </div>
-      <div class="status-card">
-        <div class="status-label">Matched Custom Models</div>
-        <div class="status-value" id="stat-coverage">0 / 0</div>
-        <div class="status-detail">
-          Powered by <a href="https://artificialanalysis.ai/" target="_blank" rel="noopener noreferrer">Artificial Analysis</a>
+    <section class="aa-panel chart-section" aria-labelledby="chart-heading">
+      <div class="panel-head">
+        <div>
+          <h2 id="chart-heading">Intelligence vs. Cost</h2>
+          <p class="sub">Compare your custom model pricing against <a href="https://artificialanalysis.ai/" target="_blank" rel="noopener noreferrer">Artificial Analysis</a> benchmarks.</p>
+        </div>
+        <div class="chart-axes">
+          <div class="axis-control">
+            <label for="chart-y">Y-Axis</label>
+            <select id="chart-y">
+              <option value="intelligence_index">Intelligence Index</option>
+              <option value="coding_index">Coding Index</option>
+              <option value="agentic_index">Agentic Index</option>
+              <option value="output_tokens_per_second">Output Speed (tok/s)</option>
+            </select>
+          </div>
+          <div class="axis-control">
+            <label for="chart-x">X-Axis</label>
+            <select id="chart-x">
+              <option value="custom_blended_cost">Your Blended $/1M (3:1)</option>
+              <option value="input_cost">Your Input $/1M</option>
+              <option value="aa_blended_cost">AA Reference $/1M</option>
+            </select>
+          </div>
         </div>
       </div>
-    </section>
 
-    <section>
-      <div class="section-head">
-        <h2>Recommendations</h2>
-        <span class="hint">Custom models &amp; rates are saved in browser <code>localStorage</code>. Click Edit on any card or row to customize.</span>
+      <div class="chart-toggles-bar" role="group" aria-label="Graph component toggles">
+        <span class="toggles-label">Components:</span>
+        <label class="toggle-chip">
+          <input id="toggle-frontier" type="checkbox" checked>
+          <span>Frontier Line</span>
+        </label>
+        <label class="toggle-chip">
+          <input id="toggle-labels" type="checkbox" checked>
+          <span>Point Labels</span>
+        </label>
+        <label class="toggle-chip">
+          <input id="toggle-grid" type="checkbox" checked>
+          <span>Gridlines</span>
+        </label>
+        <label class="toggle-chip">
+          <input id="toggle-status-colors" type="checkbox" checked>
+          <span>Status Colors</span>
+        </label>
       </div>
-      <div id="cards" class="cards"></div>
-    </section>
 
-    <section>
-      <div class="section-head">
-        <h2>Quality vs Cost Frontier</h2>
-        <div class="chart-controls">
-          <label for="chart-y">Y-axis metric</label>
-          <select id="chart-y">
-            <option value="intelligence_index">Intelligence Index</option>
-            <option value="coding_index">Coding Index</option>
-            <option value="agentic_index">Agentic Index</option>
-            <option value="output_tokens_per_second">Output Speed (tok/s)</option>
-          </select>
-          <label for="chart-x">X-axis cost</label>
-          <select id="chart-x">
-            <option value="custom_blended_cost">Your Blended $/1M (3:1)</option>
-            <option value="input_cost">Your Input $/1M</option>
-            <option value="aa_blended_cost">AA Reference Blended $/1M</option>
-          </select>
+      <div class="chart-workspace">
+        <div class="chart-stage">
+          <div id="chart" class="chart-box"></div>
+          <div id="chart-tooltip" class="chart-tooltip hidden" role="status" aria-hidden="true"></div>
         </div>
+
+        <aside class="model-toggle-panel" aria-label="Toggle visible models in graph">
+          <div class="model-toggle-head">
+            <div>
+              <h3>Models in Graph</h3>
+              <span class="hint" id="visible-models-count">0 / 0 visible</span>
+            </div>
+            <div class="model-quick-btns">
+              <button id="btn-models-all" type="button" class="mini-btn">All</button>
+              <button id="btn-models-none" type="button" class="mini-btn">None</button>
+              <button id="btn-models-frontier" type="button" class="mini-btn">Frontier</button>
+              <button id="btn-models-yes" type="button" class="mini-btn">Yes</button>
+            </div>
+          </div>
+          <div id="model-toggles-list" class="model-toggles-list"></div>
+        </aside>
       </div>
-      <div id="chart" class="chart-box"></div>
-      <p class="hint">Blended $/1M uses standard 3:1 input-to-output ratio: <code>(3 × input + output) / 4</code>. Dashed line = Pareto cost/performance frontier.</p>
+
+      <p class="hint chart-footnote">
+        Blended $/1M uses a 3:1 input-to-output ratio: <code>(3 × input + output) / 4</code>. Hover any point for details or toggle models on the right.
+      </p>
     </section>
 
-    <section>
-      <div class="section-head">
-        <h2>Custom Models &amp; Benchmarks</h2>
-        <div class="table-actions">
-          <button id="btn-export-json" type="button" class="btn btn-small btn-ghost">Export Custom Models JSON</button>
+    <section class="aa-panel leaderboard-section" aria-labelledby="leaderboard-heading">
+      <div class="panel-head">
+        <div>
+          <h2 id="leaderboard-heading">Models Leaderboard</h2>
+          <p class="sub">Click any column header to sort. Checkboxes sync visibility with the graph above.</p>
+        </div>
+        <div class="leaderboard-actions">
+          <div class="column-toggles" role="group" aria-label="Toggle table columns">
+            <span class="toggles-label">Columns:</span>
+            <label class="toggle-chip"><input type="checkbox" data-col-toggle="coding" checked><span>Coding</span></label>
+            <label class="toggle-chip"><input type="checkbox" data-col-toggle="agentic" checked><span>Agentic</span></label>
+            <label class="toggle-chip"><input type="checkbox" data-col-toggle="speed" checked><span>Speed</span></label>
+            <label class="toggle-chip"><input type="checkbox" data-col-toggle="aa-ref" checked><span>AA Ref</span></label>
+          </div>
+          <button id="btn-export-json" type="button" class="btn btn-small btn-ghost">Export JSON</button>
         </div>
       </div>
 
       <search>
         <form id="filter-form" class="controls">
-          <input id="search" type="search" placeholder="Filter by model, provider, note, or AA match" aria-label="Filter models">
+          <input id="search" type="search" placeholder="Search model, provider, note, or AA match…" aria-label="Filter models">
           <select id="status-filter" aria-label="Filter by recommendation">
             <option value="">All recommendations</option>
             <option value="yes">Yes</option>
@@ -101,28 +148,32 @@
             <option value="untested">Unreviewed</option>
           </select>
           <select id="match-filter" aria-label="Filter by Artificial Analysis match">
-            <option value="">All AA match states</option>
+            <option value="">All AA states</option>
             <option value="matched">Matched to AA</option>
             <option value="unmatched">Unmatched only</option>
           </select>
-          <label class="checkbox-inline"><input id="frontier-only" type="checkbox"> Frontier only</label>
+          <label class="toggle-chip">
+            <input id="frontier-only" type="checkbox">
+            <span>Frontier only</span>
+          </label>
         </form>
       </search>
 
       <div class="table-wrap">
-        <table>
+        <table id="leaderboard-table">
           <thead>
             <tr>
-              <th data-sort="name">Custom Model</th>
-              <th data-sort="input_cost" class="num">In / Cached / Out ($/1M)</th>
+              <th class="col-vis" title="Show or hide in graph">Graph</th>
+              <th data-sort="name">Model</th>
+              <th data-sort="input_cost" class="num">In / Cached / Out</th>
               <th data-sort="custom_blended_cost" class="num">Blended $/1M</th>
-              <th data-sort="aa_name">AA Benchmark Match</th>
+              <th data-sort="aa_name">AA Match</th>
               <th data-sort="intelligence_index" class="num">Intelligence</th>
-              <th data-sort="coding_index" class="num">Coding</th>
-              <th data-sort="agentic_index" class="num">Agentic</th>
-              <th data-sort="speed" class="num">Speed / Latency</th>
-              <th data-sort="aa_blended" class="num">AA Ref $/1M</th>
-              <th data-sort="status">Recommendation</th>
+              <th data-sort="coding_index" class="num col-coding">Coding</th>
+              <th data-sort="agentic_index" class="num col-agentic">Agentic</th>
+              <th data-sort="speed" class="num col-speed">Speed</th>
+              <th data-sort="aa_blended" class="num col-aa-ref">AA Ref $/1M</th>
+              <th data-sort="status">Status &amp; Notes</th>
               <th>Actions</th>
             </tr>
           </thead>
@@ -134,7 +185,7 @@
 
   <footer>
     <p>
-      Benchmark metrics, speed/latency, and reference pricing via
+      Benchmarks, speed, and reference pricing via
       <a href="https://artificialanalysis.ai/" target="_blank" rel="noopener noreferrer">Artificial Analysis</a>
       (REST API v2 static cache). Seed rates: <span id="rate-source"></span>.
     </p>
@@ -223,15 +274,16 @@
   <!-- Cache & Settings Dialog -->
   <dialog id="settings-dialog" aria-labelledby="settings-dialog-title" closedby="any">
     <div class="dialog-head">
-      <h1 id="settings-dialog-title">Static Cache &amp; Settings</h1>
+      <h1 id="settings-dialog-title">Cache &amp; Settings</h1>
       <button id="settings-dialog-close" type="button" class="icon-btn" aria-label="Close modal">✕</button>
     </div>
 
     <div class="settings-section">
       <h2>Static Weekly Cache (<code>data/aa_benchmarks.json</code>)</h2>
       <p class="hint" id="settings-cache-summary"></p>
+      <p class="hint" id="settings-ratelimit-summary"></p>
       <p class="hint">
-        Recommended weekly refresh (runs Mondays via GitHub Actions or locally): <code>python3 scripts/model_cost_report.py --weekly</code> (or <code>--aa-only --aa-cache data/aa_benchmarks.json</code> with <code>ARTIFICIAL_ANALYSIS_API_KEY</code> in <code>.env</code>), or import a downloaded AA JSON file below.
+        Weekly refresh: <code>python3 scripts/model_cost_report.py --weekly</code> (with <code>ARTIFICIAL_ANALYSIS_API_KEY</code> in <code>.env</code>), or import a downloaded AA JSON file below.
       </p>
       <div class="inline-actions">
         <label class="btn btn-secondary file-btn">
@@ -245,14 +297,14 @@
     <div class="settings-section">
       <h2>Optional Browser Direct Sync (<code>localStorage</code>)</h2>
       <p class="hint">
-        Optional: save an Artificial Analysis API key in this browser's <code>localStorage</code> to try fetching <code>https://artificialanalysis.ai/api/v2/language/models/free</code> directly. If browser CORS blocks direct requests, use the refresh script or JSON import above.
+        Save an Artificial Analysis API key in this browser's <code>localStorage</code> to fetch <code>https://artificialanalysis.ai/api/v2/language/models/free</code> directly.
       </p>
       <div id="settings-key-status" class="key-pill"></div>
       <form id="api-key-form" class="inline-form">
         <label for="field-api-key" class="visually-hidden">Artificial Analysis API key</label>
         <input id="field-api-key" name="api_key" type="password" autocomplete="off" placeholder="Paste Artificial Analysis API key (localStorage only)">
-        <button type="submit" class="btn btn-primary">Save in Browser</button>
-        <button id="btn-clear-key" type="button" class="btn btn-ghost">Clear Key</button>
+        <button type="submit" class="btn btn-primary">Save Key</button>
+        <button id="btn-clear-key" type="button" class="btn btn-ghost">Clear</button>
       </form>
       <div class="inline-actions">
         <button id="btn-force-sync" type="button" class="btn btn-secondary">Force Browser Fetch Now</button>
