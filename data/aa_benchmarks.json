@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "status": "not_synced",
+  "refresh_cadence": "weekly",
+  "source": "https://artificialanalysis.ai/api/v2/language/models/free",
+  "attribution_url": "https://artificialanalysis.ai/",
+  "fetched_at": null,
+  "fetched_at_epoch": null,
+  "expires_at": null,
+  "ttl_seconds": 604800,
+  "tier": null,
+  "intelligence_index_version": null,
+  "rate_limit": null,
+  "last_error": null,
+  "model_count": 0,
+  "models": []
+}

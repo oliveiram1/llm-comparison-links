@@ -3,53 +3,127 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>IKEA Model Tracker</title>
+  <title>IKEA Model Tracker — Custom AI Cost &amp; Artificial Analysis</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <h1>IKEA Model Tracker</h1>
-    <p class="sub">Copilot models we can use, ranked by quality (Artificial Analysis Intelligence Index) and cost per benchmark task.</p>
-    <p class="meta" id="meta"></p>
+  <header class="site-header">
+    <div class="header-main">
+      <div>
+        <h1>IKEA Model Tracker</h1>
+        <p class="sub">Static AI model cost tracker mapped against <a href="https://artificialanalysis.ai/" target="_blank" rel="noopener noreferrer">Artificial Analysis</a> benchmarks.</p>
+        <p class="meta" id="meta">Loading static data…</p>
+      </div>
+      <div class="header-actions">
+        <button id="btn-add-model" type="button" class="btn btn-primary">+ Add Model</button>
+        <button id="btn-sync-aa" type="button" class="btn btn-secondary">Sync AA (Browser)</button>
+        <button id="btn-open-settings" type="button" class="btn btn-ghost">Cache &amp; Settings</button>
+      </div>
+    </div>
   </header>
 
   <main>
+    <div id="status-banner" class="banner hidden" role="status" aria-live="polite"></div>
+
+    <section class="status-grid" aria-label="Artificial Analysis static cache status">
+      <div class="status-card">
+        <div class="status-label">AA Cache Source</div>
+        <div class="status-value" id="stat-cache-source">Checking…</div>
+        <div class="status-detail" id="stat-cache-source-detail"></div>
+      </div>
+      <div class="status-card">
+        <div class="status-label">Weekly Benchmark Cache (7d)</div>
+        <div class="status-value" id="stat-cache">Not synced</div>
+        <div class="status-detail" id="stat-cache-detail"></div>
+      </div>
+      <div class="status-card">
+        <div class="status-label">Rate-Limit Quota (<code>X-RateLimit-*</code>)</div>
+        <div class="status-value" id="stat-ratelimit">—</div>
+        <div class="status-detail" id="stat-ratelimit-detail"></div>
+      </div>
+      <div class="status-card">
+        <div class="status-label">Matched Custom Models</div>
+        <div class="status-value" id="stat-coverage">0 / 0</div>
+        <div class="status-detail">
+          Powered by <a href="https://artificialanalysis.ai/" target="_blank" rel="noopener noreferrer">Artificial Analysis</a>
+        </div>
+      </div>
+    </section>
+
     <section>
-      <h2>Recommendations</h2>
+      <div class="section-head">
+        <h2>Recommendations</h2>
+        <span class="hint">Custom models &amp; rates are saved in browser <code>localStorage</code>. Click Edit on any card or row to customize.</span>
+      </div>
       <div id="cards" class="cards"></div>
     </section>
 
     <section>
-      <h2>Quality vs cost</h2>
-      <div id="chart"></div>
-      <p class="hint">Cost per task is AA's measured cost of one benchmark task at Copilot rates. Dashed line = cost/quality frontier.</p>
+      <div class="section-head">
+        <h2>Quality vs Cost Frontier</h2>
+        <div class="chart-controls">
+          <label for="chart-y">Y-axis metric</label>
+          <select id="chart-y">
+            <option value="intelligence_index">Intelligence Index</option>
+            <option value="coding_index">Coding Index</option>
+            <option value="agentic_index">Agentic Index</option>
+            <option value="output_tokens_per_second">Output Speed (tok/s)</option>
+          </select>
+          <label for="chart-x">X-axis cost</label>
+          <select id="chart-x">
+            <option value="custom_blended_cost">Your Blended $/1M (3:1)</option>
+            <option value="input_cost">Your Input $/1M</option>
+            <option value="aa_blended_cost">AA Reference Blended $/1M</option>
+          </select>
+        </div>
+      </div>
+      <div id="chart" class="chart-box"></div>
+      <p class="hint">Blended $/1M uses standard 3:1 input-to-output ratio: <code>(3 × input + output) / 4</code>. Dashed line = Pareto cost/performance frontier.</p>
     </section>
 
     <section>
-      <h2>All settings</h2>
-      <div class="controls">
-        <input id="search" type="search" placeholder="Filter by model or setting">
-        <select id="status">
-          <option value="">All recommendations</option>
-          <option value="yes">Yes</option>
-          <option value="situational">Situational</option>
-          <option value="try">Try</option>
-          <option value="avoid">Avoid</option>
-        </select>
-        <label><input id="frontier" type="checkbox"> Frontier only</label>
+      <div class="section-head">
+        <h2>Custom Models &amp; Benchmarks</h2>
+        <div class="table-actions">
+          <button id="btn-export-json" type="button" class="btn btn-small btn-ghost">Export Custom Models JSON</button>
+        </div>
       </div>
+
+      <search>
+        <form id="filter-form" class="controls">
+          <input id="search" type="search" placeholder="Filter by model, provider, note, or AA match" aria-label="Filter models">
+          <select id="status-filter" aria-label="Filter by recommendation">
+            <option value="">All recommendations</option>
+            <option value="yes">Yes</option>
+            <option value="situational">Situational</option>
+            <option value="try">Try</option>
+            <option value="avoid">Avoid</option>
+            <option value="untested">Unreviewed</option>
+          </select>
+          <select id="match-filter" aria-label="Filter by Artificial Analysis match">
+            <option value="">All AA match states</option>
+            <option value="matched">Matched to AA</option>
+            <option value="unmatched">Unmatched only</option>
+          </select>
+          <label class="checkbox-inline"><input id="frontier-only" type="checkbox"> Frontier only</label>
+        </form>
+      </search>
+
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th data-sort="label">Model / setting</th>
-              <th data-sort="index">Index</th>
-              <th data-sort="cost">$ / task</th>
-              <th data-sort="minutes">Min / task</th>
-              <th>Input</th>
-              <th>Cached</th>
-              <th>Output</th>
+              <th data-sort="name">Custom Model</th>
+              <th data-sort="input_cost" class="num">In / Cached / Out ($/1M)</th>
+              <th data-sort="custom_blended_cost" class="num">Blended $/1M</th>
+              <th data-sort="aa_name">AA Benchmark Match</th>
+              <th data-sort="intelligence_index" class="num">Intelligence</th>
+              <th data-sort="coding_index" class="num">Coding</th>
+              <th data-sort="agentic_index" class="num">Agentic</th>
+              <th data-sort="speed" class="num">Speed / Latency</th>
+              <th data-sort="aa_blended" class="num">AA Ref $/1M</th>
               <th data-sort="status">Recommendation</th>
+              <th>Actions</th>
             </tr>
           </thead>
           <tbody id="rows"></tbody>
@@ -59,10 +133,161 @@
   </main>
 
   <footer>
-    Scores and cost per task: <a href="https://artificialanalysis.ai/leaderboards/providers">Artificial Analysis</a>.
-    Copilot rates: our org cost table (<span id="rate-source"></span>).
+    <p>
+      Benchmark metrics, speed/latency, and reference pricing via
+      <a href="https://artificialanalysis.ai/" target="_blank" rel="noopener noreferrer">Artificial Analysis</a>
+      (REST API v2 static cache). Seed rates: <span id="rate-source"></span>.
+    </p>
   </footer>
 
+  <!-- Add / Edit Custom Model Dialog -->
+  <dialog id="model-dialog" aria-labelledby="model-dialog-title" closedby="closerequest">
+    <form id="model-form" method="dialog" novalidate>
+      <div class="dialog-head">
+        <h1 id="model-dialog-title">Add Custom Model</h1>
+        <button id="model-dialog-close" type="button" class="icon-btn" aria-label="Close modal">✕</button>
+      </div>
+
+      <div id="model-form-error" class="form-error hidden" role="alert"></div>
+      <input type="hidden" id="field-id" name="id">
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="field-name">Model Name <span aria-hidden="true">*</span></label>
+          <input id="field-name" name="name" type="text" required maxlength="120" placeholder="e.g. Claude Haiku 5.5" autofocus>
+        </div>
+
+        <div class="field">
+          <label for="field-provider">Provider / Billing Source</label>
+          <input id="field-provider" name="provider" type="text" maxlength="80" placeholder="e.g. GitHub Copilot, OpenAI, Custom">
+        </div>
+      </div>
+
+      <div class="credit-helper">
+        <label for="field-credits-toggle" class="checkbox-inline">
+          <input id="field-credits-toggle" type="checkbox">
+          Enter rates in Copilot credits per 1M (1 credit = $0.01)
+        </label>
+        <span class="hint" id="credit-preview">Stored as USD per 1M tokens.</span>
+      </div>
+
+      <div class="form-grid form-grid-3">
+        <div class="field">
+          <label for="field-input-cost"><span id="label-input-cost">Input ($/1M)</span> <span aria-hidden="true">*</span></label>
+          <input id="field-input-cost" name="input_cost" type="number" step="any" min="0" required placeholder="0.10">
+        </div>
+
+        <div class="field">
+          <label for="field-cached-cost"><span id="label-cached-cost">Cached ($/1M)</span></label>
+          <input id="field-cached-cost" name="cached_cost" type="number" step="any" min="0" placeholder="optional">
+        </div>
+
+        <div class="field">
+          <label for="field-output-cost"><span id="label-output-cost">Output ($/1M)</span> <span aria-hidden="true">*</span></label>
+          <input id="field-output-cost" name="output_cost" type="number" step="any" min="0" required placeholder="0.50">
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="field-status">Recommendation</label>
+          <select id="field-status" name="status">
+            <option value="yes">Yes</option>
+            <option value="situational">Situational</option>
+            <option value="try">Try</option>
+            <option value="avoid">Avoid</option>
+            <option value="untested">Unreviewed</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="field-aa-slug">Artificial Analysis Match</label>
+          <input id="field-aa-slug" name="aa_slug" type="text" list="aa-catalog-list" placeholder="Leave blank for auto-match (or enter slug)">
+          <datalist id="aa-catalog-list"></datalist>
+          <span class="hint">Auto-matches by model name when blank. Populate AA cache to get slug suggestions.</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="field-note">Notes</label>
+        <textarea id="field-note" name="note" rows="2" maxlength="500" placeholder="Optional usage notes, promo end dates, or cost observations"></textarea>
+      </div>
+
+      <div class="dialog-actions">
+        <button id="model-cancel-btn" type="button" class="btn btn-ghost">Cancel</button>
+        <button id="model-save-btn" type="submit" class="btn btn-primary">Save Model</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Cache & Settings Dialog -->
+  <dialog id="settings-dialog" aria-labelledby="settings-dialog-title" closedby="any">
+    <div class="dialog-head">
+      <h1 id="settings-dialog-title">Static Cache &amp; Settings</h1>
+      <button id="settings-dialog-close" type="button" class="icon-btn" aria-label="Close modal">✕</button>
+    </div>
+
+    <div class="settings-section">
+      <h2>Static Weekly Cache (<code>data/aa_benchmarks.json</code>)</h2>
+      <p class="hint" id="settings-cache-summary"></p>
+      <p class="hint">
+        Recommended weekly refresh (runs Mondays via GitHub Actions or locally): <code>python3 scripts/model_cost_report.py --weekly</code> (or <code>--aa-only --aa-cache data/aa_benchmarks.json</code> with <code>ARTIFICIAL_ANALYSIS_API_KEY</code> in <code>.env</code>), or import a downloaded AA JSON file below.
+      </p>
+      <div class="inline-actions">
+        <label class="btn btn-secondary file-btn">
+          Import AA Benchmark JSON
+          <input id="import-aa-file-input" type="file" accept="application/json,.json" class="visually-hidden">
+        </label>
+        <button id="btn-clear-browser-aa" type="button" class="btn btn-ghost">Use Repo Static Cache</button>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <h2>Optional Browser Direct Sync (<code>localStorage</code>)</h2>
+      <p class="hint">
+        Optional: save an Artificial Analysis API key in this browser's <code>localStorage</code> to try fetching <code>https://artificialanalysis.ai/api/v2/language/models/free</code> directly. If browser CORS blocks direct requests, use the refresh script or JSON import above.
+      </p>
+      <div id="settings-key-status" class="key-pill"></div>
+      <form id="api-key-form" class="inline-form">
+        <label for="field-api-key" class="visually-hidden">Artificial Analysis API key</label>
+        <input id="field-api-key" name="api_key" type="password" autocomplete="off" placeholder="Paste Artificial Analysis API key (localStorage only)">
+        <button type="submit" class="btn btn-primary">Save in Browser</button>
+        <button id="btn-clear-key" type="button" class="btn btn-ghost">Clear Key</button>
+      </form>
+      <div class="inline-actions">
+        <button id="btn-force-sync" type="button" class="btn btn-secondary">Force Browser Fetch Now</button>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <h2>Custom Models Data (<code>localStorage</code>)</h2>
+      <p class="hint" id="settings-baseline-summary">Import a JSON array of custom models, merge weekly baseline updates from <code>data/rates.json</code>, or reset to repo defaults.</p>
+      <div class="inline-actions">
+        <label class="btn btn-ghost file-btn">
+          Import Custom Models JSON
+          <input id="import-file-input" type="file" accept="application/json,.json" class="visually-hidden">
+        </label>
+        <button id="btn-merge-baseline" type="button" class="btn btn-secondary">Merge Weekly Baseline</button>
+        <button id="btn-reset-defaults" type="button" class="btn btn-danger">Reset to Repo Defaults</button>
+      </div>
+    </div>
+
+    <div class="dialog-actions">
+      <button id="settings-done-btn" type="button" class="btn btn-primary">Done</button>
+    </div>
+  </dialog>
+
+  <!-- Confirmation Dialog -->
+  <dialog id="confirm-dialog" aria-labelledby="confirm-dialog-title" closedby="closerequest">
+    <h1 id="confirm-dialog-title">Confirm Action</h1>
+    <p id="confirm-dialog-message"></p>
+    <div class="dialog-actions">
+      <button id="confirm-cancel-btn" type="button" class="btn btn-ghost" autofocus>Cancel</button>
+      <button id="confirm-ok-btn" type="button" class="btn btn-danger">Confirm</button>
+    </div>
+  </dialog>
+
+  <script src="helpers.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
