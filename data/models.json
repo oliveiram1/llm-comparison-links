@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-11",
+  "generated": "2026-12-12",
   "rate_source": "In-app Language Models table (credits per 1M tokens, 1 credit = $0.01), 2026-11-24. MAI Code 2 and MAI Code 2 Flash use promo rates from the GitHub pricing docs, valid until May 17 2027 (standard rates after: $1/$5 and $0.10/$0.50)",
   "rows": [
     {
@@ -110,7 +110,7 @@
       "output": 0.5,
       "index": 28.0,
       "cost_per_task": 0.2,
-      "minutes": 8.3
+      "minutes": 8.4
     },
     {
       "copilot_cost": 0.23,
@@ -132,7 +132,7 @@
       "output": 5.0,
       "index": 43.0,
       "cost_per_task": 0.26,
-      "minutes": 4.7
+      "minutes": 4.5
     },
     {
       "copilot_cost": 0.34,
@@ -143,7 +143,7 @@
       "output": 0.5,
       "index": 25.0,
       "cost_per_task": 0.34,
-      "minutes": 4.2
+      "minutes": 4.1
     },
     {
       "copilot_cost": 0.4,
@@ -154,7 +154,7 @@
       "output": 5.0,
       "index": 45.0,
       "cost_per_task": 0.4,
-      "minutes": 7.2
+      "minutes": 7.1
     },
     {
       "copilot_cost": 0.41,
@@ -176,7 +176,7 @@
       "output": 10.0,
       "index": 55.0,
       "cost_per_task": 0.56,
-      "minutes": 6.3
+      "minutes": 6.2
     },
     {
       "copilot_cost": 0.65,
@@ -187,7 +187,7 @@
       "output": 10.0,
       "index": 56.0,
       "cost_per_task": 0.65,
-      "minutes": 7.3
+      "minutes": 7.2
     },
     {
       "copilot_cost": 0.66,
@@ -198,7 +198,7 @@
       "output": 0.5,
       "index": 30.0,
       "cost_per_task": 0.66,
-      "minutes": 6.6
+      "minutes": 6.5
     },
     {
       "copilot_cost": 0.78,
@@ -220,7 +220,7 @@
       "output": 15.0,
       "index": 44.0,
       "cost_per_task": 0.88,
-      "minutes": 3.3
+      "minutes": 3.1
     },
     {
       "copilot_cost": 0.96,
@@ -231,7 +231,7 @@
       "output": 5.0,
       "index": 51.0,
       "cost_per_task": 0.96,
-      "minutes": 16.5
+      "minutes": 16.1
     },
     {
       "copilot_cost": 0.98,
@@ -253,7 +253,7 @@
       "output": 10.0,
       "index": 57.0,
       "cost_per_task": 1.01,
-      "minutes": 12.3
+      "minutes": 12.2
     },
     {
       "copilot_cost": 1.03,
@@ -275,7 +275,7 @@
       "output": 0.5,
       "index": 35.0,
       "cost_per_task": 1.09,
-      "minutes": 9.8
+      "minutes": 9.7
     },
     {
       "copilot_cost": 1.64,
@@ -286,7 +286,7 @@
       "output": 10.0,
       "index": 41.0,
       "cost_per_task": 1.64,
-      "minutes": 7.1
+      "minutes": 7.0
     },
     {
       "copilot_cost": 1.87,
@@ -297,7 +297,7 @@
       "output": 0.5,
       "index": 37.0,
       "cost_per_task": 1.87,
-      "minutes": 14.7
+      "minutes": 14.6
     },
     {
       "copilot_cost": 1.9,
@@ -308,7 +308,7 @@
       "output": 15.0,
       "index": 55.0,
       "cost_per_task": 1.9,
-      "minutes": 7.3
+      "minutes": 6.8
     },
     {
       "copilot_cost": 2.45,
@@ -341,7 +341,7 @@
       "output": 15.0,
       "index": 60.0,
       "cost_per_task": 3.74,
-      "minutes": 13.5
+      "minutes": 12.5
     },
     {
       "copilot_cost": 4.09,
@@ -352,7 +352,7 @@
       "output": 10.0,
       "index": 50.0,
       "cost_per_task": 4.09,
-      "minutes": 14.6
+      "minutes": 14.5
     },
     {
       "copilot_cost": 6.05,
@@ -363,7 +363,7 @@
       "output": 20.0,
       "index": 58.0,
       "cost_per_task": 6.05,
-      "minutes": 15.5
+      "minutes": 15.4
     },
     {
       "copilot_cost": 6.44,
@@ -374,7 +374,7 @@
       "output": 15.0,
       "index": 62.0,
       "cost_per_task": 6.44,
-      "minutes": 22.7
+      "minutes": 20.7
     },
     {
       "copilot_cost": 7.06,
@@ -385,7 +385,7 @@
       "output": 10.0,
       "index": 51.0,
       "cost_per_task": 7.06,
-      "minutes": 33.2
+      "minutes": 32.5
     },
     {
       "copilot_cost": 8.63,
@@ -396,7 +396,7 @@
       "output": 10.0,
       "index": 48.0,
       "cost_per_task": 8.63,
-      "minutes": 29.2
+      "minutes": 28.7
     },
     {
       "copilot_cost": 10.02,
@@ -407,7 +407,7 @@
       "output": 10.0,
       "index": 55.0,
       "cost_per_task": 10.02,
-      "minutes": 32.6
+      "minutes": 32.4
     },
     {
       "copilot_cost": 10.04,
