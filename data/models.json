@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-21",
+  "generated": "2026-12-22",
   "rate_source": "In-app Language Models table (credits per 1M tokens, 1 credit = $0.01), 2026-11-24. MAI Code 2 and MAI Code 2 Flash use promo rates from the GitHub pricing docs, valid until May 17 2027 (standard rates after: $1/$5 and $0.10/$0.50)",
   "rows": [
     {
@@ -22,7 +22,7 @@
       "output": 0.5,
       "index": 16.0,
       "cost_per_task": 0.0524,
-      "minutes": 3.0
+      "minutes": 3.1
     },
     {
       "copilot_cost": 0.0783,
@@ -55,7 +55,7 @@
       "output": 0.5,
       "index": 21.0,
       "cost_per_task": 0.16,
-      "minutes": 6.7
+      "minutes": 6.8
     },
     {
       "copilot_cost": 0.16,
@@ -88,7 +88,7 @@
       "output": 5.0,
       "index": 34.0,
       "cost_per_task": 0.2,
-      "minutes": 4.1
+      "minutes": 4.0
     },
     {
       "copilot_cost": 0.22,
@@ -110,7 +110,7 @@
       "output": 5.0,
       "index": 28.0,
       "cost_per_task": 0.27,
-      "minutes": 3.4
+      "minutes": 3.5
     },
     {
       "copilot_cost": 0.27,
@@ -121,7 +121,7 @@
       "output": 0.5,
       "index": 24.0,
       "cost_per_task": 0.27,
-      "minutes": 10.4
+      "minutes": 10.6
     },
     {
       "copilot_cost": 0.31,
@@ -132,7 +132,7 @@
       "output": 5.0,
       "index": 38.0,
       "cost_per_task": 0.31,
-      "minutes": 5.8
+      "minutes": 5.7
     },
     {
       "copilot_cost": 0.46,
@@ -143,7 +143,7 @@
       "output": 5.0,
       "index": 41.0,
       "cost_per_task": 0.46,
-      "minutes": 8.6
+      "minutes": 8.5
     },
     {
       "copilot_cost": 0.46,
@@ -198,18 +198,7 @@
       "output": 0.5,
       "index": 26.0,
       "cost_per_task": 0.84,
-      "minutes": 7.9
-    },
-    {
-      "copilot_cost": 0.94,
-      "label": "Claude Sonnet 5.5 / medium",
-      "copilot": "Claude Sonnet 5.5",
-      "input": 2.0,
-      "cached": 0.1,
-      "output": 10.0,
-      "index": 28.0,
-      "cost_per_task": 0.94,
-      "minutes": 4.5
+      "minutes": 8.1
     },
     {
       "copilot_cost": 1.02,
@@ -231,7 +220,7 @@
       "output": 5.0,
       "index": 47.0,
       "cost_per_task": 1.08,
-      "minutes": 18.3
+      "minutes": 18.1
     },
     {
       "copilot_cost": 1.14,
@@ -242,29 +231,7 @@
       "output": 10.0,
       "index": 54.0,
       "cost_per_task": 1.14,
-      "minutes": 11.1
-    },
-    {
-      "copilot_cost": 1.16,
-      "label": "Claude Opus 5.5 / low",
-      "copilot": "Claude Opus 5.5",
-      "input": 4.0,
-      "cached": 0.2,
-      "output": 20.0,
-      "index": 32.0,
-      "cost_per_task": 1.16,
-      "minutes": 3.6
-    },
-    {
-      "copilot_cost": 1.28,
-      "label": "Claude Sonnet 5.5 / low",
-      "copilot": "Claude Sonnet 5.5",
-      "input": 2.0,
-      "cached": 0.1,
-      "output": 10.0,
-      "index": 23.0,
-      "cost_per_task": 1.28,
-      "minutes": 3.2
+      "minutes": 11.4
     },
     {
       "copilot_cost": 1.33,
@@ -275,18 +242,7 @@
       "output": 0.5,
       "index": 31.0,
       "cost_per_task": 1.33,
-      "minutes": 11.3
-    },
-    {
-      "copilot_cost": 1.98,
-      "label": "Claude Sonnet 5.5 / high",
-      "copilot": "Claude Sonnet 5.5",
-      "input": 2.0,
-      "cached": 0.1,
-      "output": 10.0,
-      "index": 38.0,
-      "cost_per_task": 1.98,
-      "minutes": 8.6
+      "minutes": 11.4
     },
     {
       "copilot_cost": 2.18,
@@ -297,7 +253,7 @@
       "output": 15.0,
       "index": 51.0,
       "cost_per_task": 2.18,
-      "minutes": 7.4
+      "minutes": 7.5
     },
     {
       "copilot_cost": 2.28,
@@ -308,29 +264,7 @@
       "output": 0.5,
       "index": 34.0,
       "cost_per_task": 2.28,
-      "minutes": 18.1
-    },
-    {
-      "copilot_cost": 2.91,
-      "label": "Claude Opus 5.5 / medium",
-      "copilot": "Claude Opus 5.5",
-      "input": 4.0,
-      "cached": 0.2,
-      "output": 20.0,
-      "index": 45.0,
-      "cost_per_task": 2.91,
-      "minutes": 8.0
-    },
-    {
-      "copilot_cost": 4.17,
-      "label": "Claude Opus 5.5 / high",
-      "copilot": "Claude Opus 5.5",
-      "input": 4.0,
-      "cached": 0.2,
-      "output": 20.0,
-      "index": 48.0,
-      "cost_per_task": 4.17,
-      "minutes": 11.1
+      "minutes": 18.3
     },
     {
       "copilot_cost": 4.39,
@@ -341,29 +275,7 @@
       "output": 15.0,
       "index": 57.0,
       "cost_per_task": 4.39,
-      "minutes": 13.4
-    },
-    {
-      "copilot_cost": 4.96,
-      "label": "Claude Sonnet 5.5 / xhigh",
-      "copilot": "Claude Sonnet 5.5",
-      "input": 2.0,
-      "cached": 0.1,
-      "output": 10.0,
-      "index": 46.0,
-      "cost_per_task": 4.96,
-      "minutes": 17.9
-    },
-    {
-      "copilot_cost": 7.4,
-      "label": "Claude Opus 5.5 / xhigh",
-      "copilot": "Claude Opus 5.5",
-      "input": 4.0,
-      "cached": 0.2,
-      "output": 20.0,
-      "index": 54.0,
-      "cost_per_task": 7.4,
-      "minutes": 18.4
+      "minutes": 13.5
     },
     {
       "copilot_cost": 7.52,
@@ -374,34 +286,14 @@
       "output": 15.0,
       "index": 59.0,
       "cost_per_task": 7.52,
-      "minutes": 20.1
-    },
-    {
-      "copilot_cost": 12.22,
-      "label": "Claude Opus 5.5 / max",
-      "copilot": "Claude Opus 5.5",
-      "input": 4.0,
-      "cached": 0.2,
-      "output": 20.0,
-      "index": 55.0,
-      "cost_per_task": 12.22,
-      "minutes": 28.3
-    },
-    {
-      "copilot_cost": 12.25,
-      "label": "Claude Sonnet 5.5 / max",
-      "copilot": "Claude Sonnet 5.5",
-      "input": 2.0,
-      "cached": 0.1,
-      "output": 10.0,
-      "index": 52.0,
-      "cost_per_task": 12.25,
-      "minutes": 37.9
+      "minutes": 20.0
     }
   ],
   "no_score": [
     "Claude Haiku 4.5",
+    "Claude Opus 5.5",
     "Claude Sonnet 5",
+    "Claude Sonnet 5.5",
     "GPT-5.3-Codex",
     "GPT-5.6 Luna",
     "GPT-5.6 Sol",
