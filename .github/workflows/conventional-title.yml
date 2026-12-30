@@ -1,0 +1,23 @@
+name: Conventional Commits
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  title:
+    name: Check PR title
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate Conventional Commit format
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          pattern='^[a-z][a-z0-9-]*(\([^()[:space:]]+\))?!?: [^[:space:]]'
+          if [[ ! "$PR_TITLE" =~ $pattern ]]; then
+            echo 'Use a Conventional Commit title such as "fix(refresh): handle missing chart data".'
+            exit 1
+          fi

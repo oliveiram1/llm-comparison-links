@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { chartUrl, compare, render, screenshotPath } from '../.agents/skills/refresh-models/scripts/comparisons.ts';
+import { chartUrl, compare, render } from '../.agents/skills/refresh-models/scripts/comparisons.ts';
 
 const catalog = [
   { id: 'alpha-1.2', defaultReasoningEffort: 'max', supportedReasoningEfforts: ['none', 'medium', 'max'] },
@@ -31,9 +31,8 @@ test('bookmarks only shared Medium and Xhigh settings', () => {
   assert.deepEqual(result, {
     ids: ['alpha-1.2', 'beta', 'gamma', 'unlisted'],
     bookmark: ['alpha-1-2-medium', 'beta-medium', 'beta'],
-    unmatched: ['unlisted'],
-    singleBookmarkEffort: ['alpha-1.2'],
-    otherEffortsOnly: ['gamma'],
+    matchedModelCount: 3,
+    omitted: ['gamma', 'unlisted'],
   });
   assert.deepEqual(compare(catalog.toReversed(), options), result);
 });
@@ -51,8 +50,8 @@ test('excludes unsupported base efforts and accepts models without effort settin
     { id: 'gamma', supportedReasoningEfforts: ['medium'] },
   ], options);
   assert.deepEqual(result.bookmark, ['alpha-1-2-medium']);
-  assert.deepEqual(result.otherEffortsOnly, ['beta-2']);
-  assert.deepEqual(result.unmatched, ['gamma']);
+  assert.deepEqual(result.omitted, ['beta-2', 'gamma']);
+  assert.equal(result.matchedModelCount, 2);
 });
 
 test('rejects empty results, ambiguous matches and missing README markers', () => {
@@ -65,24 +64,17 @@ test('rejects empty results, ambiguous matches and missing README markers', () =
 
 test('generates only one bookmark redirect', () => {
   const refs = '\n[comparison]: https://example.com/project/';
-  const input = `Intro\n<!-- comparisons:start -->old<!-- comparisons:end -->${refs}`;
+  const input = `Intro\n<!-- comparisons:start -->\n<details><summary>View the chart and scores</summary></details>\n<!-- comparisons:end -->${refs}`;
   const result = compare(catalog, options);
   const files = render(input, result, points, catalogDate);
   const readme = files['README.md'];
   assert.ok(readme.startsWith('Intro\n') && readme.endsWith(refs));
   assert.deepEqual(render(readme, result, points.toReversed(), catalogDate), files);
-  assert.ok(readme.includes(`](${screenshotPath})][comparison]`));
   assert.ok(readme.includes('## 🔖 [Compare Copilot models][comparison]'));
   assert.ok(readme.includes('**2 of 3 selected settings**'));
-  assert.ok(readme.includes('**Only one bookmark setting:** `alpha-1.2`.'));
-  assert.ok(readme.includes('**Other efforts only (omitted from bookmark):** `gamma`.'));
-  assert.ok(readme.includes('**Ingka / IKEA catalog as of December 30, 2026 (UTC):** 4 models available'));
-  assert.ok(readme.includes('**No match in Artificial Analysis:** `unlisted`.'));
-  assert.ok(readme.includes('| Model | Effort | Index | Cost/task |'));
-  assert.ok(readme.includes('| Alpha 1.2 | Medium | 40 | $0.50 |'));
-  assert.ok(readme.includes('| Beta | Xhigh | 42 | $1.20 |'));
-  assert.ok(readme.includes('**Selected settings without a plotted result:** `beta-medium`.'));
-  assert.doesNotMatch(readme, /Model recommendations|\| Alpha 1\.2 \| Max \||\| Gamma \| High \|/i);
+  assert.ok(readme.includes('**Ingka / IKEA catalog as of December 30, 2026 (UTC):** 4 models available to the refresh account; 3 matched in Artificial Analysis.'));
+  assert.ok(readme.includes('**Available in Copilot but omitted from the bookmark:** `gamma`, `unlisted`.'));
+  assert.doesNotMatch(readme, /View the chart and scores|Cost\/task|`alpha-1\.2`/i);
   const url = chartUrl(result.bookmark);
   assert.ok(files['index.html'].includes(`content="0; url=${url}"`));
   assert.ok(files['index.html'].includes(`href="${url}"`));

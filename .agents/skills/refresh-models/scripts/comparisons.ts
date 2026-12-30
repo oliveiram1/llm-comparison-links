@@ -26,9 +26,8 @@ export function compare(catalog: CatalogEntry[], options: Map<string, string>) {
     .sort((a, b) => a.id.localeCompare(b.id, 'en'));
   const bookmark: string[] = [];
   const matchedSlugs = new Set<string>();
-  const unmatched: string[] = [];
-  const singleBookmarkEffort: string[] = [];
-  const otherEffortsOnly: string[] = [];
+  const omitted: string[] = [];
+  let matchedModelCount = 0;
 
   for (const model of models) {
     const { id, supportedReasoningEfforts: efforts = [] } = model;
@@ -45,23 +44,19 @@ export function compare(catalog: CatalogEntry[], options: Map<string, string>) {
       if (options.has(slug)) variants.set(effort, slug);
     }
 
-    if (!variants.size) {
-      unmatched.push(id);
-      continue;
-    }
+    if (variants.size) matchedModelCount++;
     for (const slug of variants.values()) {
       if (matchedSlugs.has(slug)) throw new Error('Multiple Copilot entries matched the same option.');
       matchedSlugs.add(slug);
     }
     const selected = bookmarkEfforts.flatMap(effort => variants.get(effort) ?? []);
     bookmark.push(...selected);
-    if (selected.length === 1) singleBookmarkEffort.push(id);
-    if (!selected.length) otherEffortsOnly.push(id);
+    if (!selected.length) omitted.push(id);
   }
 
   if (!matchedSlugs.size) throw new Error('No Copilot models matched the Artificial Analysis picker.');
   if (!bookmark.length) throw new Error('No Copilot models have a shared Medium or Xhigh setting for the bookmark.');
-  return { ids: models.map(model => model.id), bookmark, unmatched, singleBookmarkEffort, otherEffortsOnly };
+  return { ids: models.map(model => model.id), bookmark, matchedModelCount, omitted };
 }
 
 export function chartUrl(slugs: string[]) {
@@ -88,27 +83,17 @@ function redirect(title: string, url: string) {
 }
 
 export function summary(result: ReturnType<typeof compare>) {
-  const { ids, bookmark, unmatched, singleBookmarkEffort, otherEffortsOnly } = result;
+  const { ids, bookmark, matchedModelCount, omitted } = result;
   return [
-    `${ids.length - unmatched.length} of ${ids.length} Copilot models matched. Bookmark contains ${bookmark.length} settings.`,
-    unmatched.length && `Missing from the comparison: ${unmatched.join(', ')}.`,
-    singleBookmarkEffort.length && `Only one bookmark setting: ${singleBookmarkEffort.join(', ')}.`,
-    otherEffortsOnly.length && `No shared Medium or Xhigh setting: ${otherEffortsOnly.join(', ')}.`,
+    `${matchedModelCount} of ${ids.length} Copilot models matched in Artificial Analysis. Bookmark contains ${bookmark.length} settings.`,
+    omitted.length && `Available in Copilot but omitted from the bookmark: ${omitted.join(', ')}.`,
   ].filter(Boolean).join('\n\n');
 }
 
-export const screenshotPath = 'data/comparison.png';
+export const chartImagePath = 'data/comparison.png';
 
 function modelList(ids: string[]) {
   return ids.map(id => `\`${id}\``).join(', ');
-}
-
-function benchmarkTable(points: Benchmark[]) {
-  const rows = points.toSorted((a, b) => a.cost - b.cost || b.score - a.score).map(({ model, effort, score, cost }) => {
-    const price = cost.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 4 });
-    return `| ${model} | ${effort} | ${score} | ${price} |`;
-  });
-  return ['| Model | Effort | Index | Cost/task |', '| :--- | :--- | ---: | ---: |', ...rows].join('\n');
 }
 
 export function render(readme: string, result: ReturnType<typeof compare>, points: Benchmark[], catalogDate: Date) {
@@ -117,26 +102,16 @@ export function render(readme: string, result: ReturnType<typeof compare>, point
   const section = /<!-- comparisons:start -->[\s\S]*?<!-- comparisons:end -->/;
   if (!section.test(readme)) throw new Error('Missing comparison section in README.md');
   const url = chartUrl(result.bookmark);
-  const bySlug = new Map(points.map(point => [point.slug, point]));
-  const plotted = result.bookmark.flatMap(slug => bySlug.get(slug) ?? []);
-  const missing = result.bookmark.filter(slug => !bySlug.has(slug));
+  const plottedSlugs = new Set(points.map(point => point.slug));
+  const plottedCount = result.bookmark.filter(slug => plottedSlugs.has(slug)).length;
   const date = catalogDate.toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' });
   const content = [
     start,
     '## 🔖 [Compare Copilot models][comparison]',
     '> [!TIP]\n> **Bookmark this link.** The URL stays the same as the catalog changes.',
-    `The bookmark selects **Medium** and **Xhigh** for each model where those efforts are available in both Copilot and Artificial Analysis. **${plotted.length} of ${result.bookmark.length} selected settings** have both a score and a cost on the chart.`,
-    `**Ingka / IKEA catalog as of ${date} (UTC):** ${result.ids.length} models available to the refresh account; ${result.ids.length - result.unmatched.length} matched in Artificial Analysis.`,
-    result.singleBookmarkEffort.length && `**Only one bookmark setting:** ${modelList(result.singleBookmarkEffort)}.`,
-    result.otherEffortsOnly.length && `**Other efforts only (omitted from bookmark):** ${modelList(result.otherEffortsOnly)}.`,
-    `**No match in Artificial Analysis:** ${result.unmatched.length ? modelList(result.unmatched) : 'None'}.`,
-    '<details>\n<summary>View the chart and scores</summary>',
-    `[![Artificial Analysis scatter plot of Intelligence Index against cost per task. Open the interactive comparison.](${screenshotPath})][comparison]`,
-    'Higher scores appear toward the top. Lower costs appear on the left. Faded dots are reference points.',
-    'Costs are benchmark averages in USD. Your Copilot bill depends on usage and pricing.',
-    benchmarkTable(plotted),
-    missing.length && `**Selected settings without a plotted result:** ${modelList(missing)}.`,
-    '</details>',
+    `The bookmark selects **Medium** and **Xhigh** for each model where those efforts are available in both Copilot and Artificial Analysis. **${plottedCount} of ${result.bookmark.length} selected settings** have both a score and a cost on the chart.`,
+    `**Ingka / IKEA catalog as of ${date} (UTC):** ${result.ids.length} models available to the refresh account; ${result.matchedModelCount} matched in Artificial Analysis.`,
+    result.omitted.length && `**Available in Copilot but omitted from the bookmark:** ${modelList(result.omitted)}.`,
     end,
   ].filter(Boolean).join('\n\n');
   return {
