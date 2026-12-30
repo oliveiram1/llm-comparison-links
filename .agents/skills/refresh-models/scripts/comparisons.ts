@@ -2,6 +2,7 @@ import type { Model } from '@microsoft/copilot-sdk';
 
 export const chart = 'intelligence-index-vs-cost-per-task-chart';
 export const site = 'https://artificialanalysis.ai/models';
+const bookmarkUrl = 'https://oliveiram1.github.io/llm-comparison-links/';
 
 type CatalogEntry = Pick<Model, 'id' | 'policy' | 'supportedReasoningEfforts'>;
 const bookmarkEfforts = ['medium', 'xhigh'];
@@ -120,6 +121,21 @@ export function render(readme: string, result: ReturnType<typeof compare>, catal
     ].join('\n'),
     'The bookmark selects **Medium** and **Xhigh** for each model.',
     result.omitted.length && `**Available in Copilot but omitted from the bookmark:** ${modelList(result.omitted)}.`,
+    [
+      '<details>',
+      '<summary>URL details</summary>',
+      '',
+      `**Proxy URL (stable bookmark):** <${bookmarkUrl}>`,
+      '',
+      '**Destination URL (this revision):**',
+      '',
+      '```text',
+      url,
+      '```',
+      '',
+      '</details>',
+    ].join('\n'),
+    `[comparison]: ${bookmarkUrl}`,
     end,
   ].filter(Boolean).join('\n\n');
   return {

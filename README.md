@@ -20,9 +20,22 @@ The bookmark selects **Medium** and **Xhigh** for each model.
 
 **Available in Copilot but omitted from the bookmark:** `mai-code-2`, `mai-code-2-flash`.
 
-<!-- comparisons:end -->
+<details>
+<summary>URL details</summary>
+
+**Proxy URL (stable bookmark):** <https://oliveiram1.github.io/llm-comparison-links/>
+
+**Destination URL (this revision):**
+
+```text
+https://artificialanalysis.ai/models?models=claude-haiku-5-5-medium%2Cclaude-haiku-5-5-xhigh%2Cclaude-opus-5-5-medium%2Cclaude-opus-5-5-xhigh%2Cclaude-sonnet-5-medium%2Cclaude-sonnet-5-xhigh%2Cclaude-sonnet-5-5-medium%2Cclaude-sonnet-5-5-xhigh%2Cclaude-sonnet-5-6-medium%2Cclaude-sonnet-5-6-xhigh%2Cgemini-4-hydrogen-medium%2Cgemini-4-hydrogen%2Cgemini-4-neon-medium%2Cgemini-4-neon%2Cgemini-helium-medium%2Cgpt-5-3-codex%2Cgpt-5-6-luna-medium%2Cgpt-5-6-luna-xhigh%2Cgpt-5-6-sol-medium%2Cgpt-5-6-sol-xhigh%2Cgpt-6-luna-medium%2Cgpt-6-luna-xhigh%2Cgpt-6-1-terra-medium%2Cgpt-6-1-terra-xhigh%2Cgpt-6-2-sol-medium%2Cgpt-6-2-sol-xhigh%2Cgpt-6-3-astra-medium%2Cgpt-6-3-astra-xhigh#intelligence-index-vs-cost-per-task-chart
+```
+
+</details>
 
 [comparison]: https://oliveiram1.github.io/llm-comparison-links/
+
+<!-- comparisons:end -->
 
 <details>
 <summary>Local development</summary>

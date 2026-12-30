@@ -57,7 +57,7 @@ test('rejects empty results, ambiguous matches and missing README markers', () =
 });
 
 test('generates a dated bookmark card and one redirect', () => {
-  const refs = '\n[comparison]: https://example.com/project/';
+  const refs = '\n[guide]: https://example.com/project/';
   const input = `Intro\n<!-- comparisons:start -->\n<details><summary>View the chart and scores</summary></details>\n<!-- comparisons:end -->${refs}`;
   const result = compare(catalog, options);
   const files = render(input, result, catalogDate);
@@ -73,6 +73,11 @@ test('generates a dated bookmark card and one redirect', () => {
   assert.ok(readme.includes('**Available in Copilot but omitted from the bookmark:** `gamma`, `unlisted`.'));
   assert.doesNotMatch(readme, /View the chart and scores|Cost\/task|`alpha-1\.2`/i);
   const url = chartUrl(result.bookmark);
+  const [, details] = readme.match(/<details>\n<summary>URL details<\/summary>([\s\S]*?)<\/details>/) ?? [];
+  const bookmarkUrl = readme.match(/^\[comparison\]: (\S+)$/m)?.[1];
+  assert.ok(bookmarkUrl);
+  assert.ok(details?.includes(`**Proxy URL (stable bookmark):** <${bookmarkUrl}>`));
+  assert.ok(details.includes(`\n${url}\n`));
   assert.ok(files['index.html'].includes(`content="0; url=${url}"`));
   assert.ok(files['index.html'].includes(`href="${url}"`));
   assert.equal(new URL(url).searchParams.get('models'), 'alpha-1-2-medium,beta-medium,beta');
