@@ -39,6 +39,7 @@ async function refresh() {
     }), result.bookmark);
     const screenshot = await bookmark.locator('.recharts-wrapper').screenshot({ animations: 'disabled' });
     const bookmarkPoints = await readPoints(bookmark, result.bookmark, optionsById);
+    await bookmark.page().close();
     const all = await openComparison(await browser.newPage({ viewport: { width: 1680, height: 1140 } }), result.all);
     const points = await readPoints(all, result.all, optionsById);
     const shared = points.filter(point => result.bookmark.includes(point.slug));
