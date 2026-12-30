@@ -26,6 +26,17 @@ test('rejects unselected models, unsupported efforts and missing metrics', () =>
   ]) assert.throws(() => parseTooltip(text, selected, options));
 });
 
+test('applies the half-price rule when both settings are free', () => {
+  const best = { slug: 'alpha', model: 'Alpha', effort: 'Max', cost: 0, score: 100 };
+  const tied = { ...best, slug: 'beta', model: 'Beta' };
+  const weaker = { ...best, slug: 'gamma', model: 'Gamma', score: 90 };
+  const models = new Map([['alpha', ['alpha']], ['beta', ['beta']], ['gamma', ['gamma']]]);
+
+  assert.deepEqual(recommend(models, [weaker, tied, best]).map(({ rating }) => rating), [
+    'Highly recommend', 'Highly recommend', 'Avoid',
+  ]);
+});
+
 test('rates each model once and selects an effort at its strongest rating', () => {
   const alphaLow = { slug: 'alpha-low', model: 'Alpha', effort: 'Low', cost: 0.20, score: 25 };
   const alphaMedium = { ...alphaLow, slug: 'alpha-medium', effort: 'Medium', cost: 0.47, score: 48 };

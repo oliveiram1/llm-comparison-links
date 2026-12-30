@@ -19,7 +19,7 @@ export function recommend(variantsByModel: ReadonlyMap<string, string[]>, points
     if (!bestAtPrice || point.score > bestAtPrice.score) bestAtPrice = point;
     const unbeaten = point.score === bestAtPrice.score && point.cost === bestAtPrice.cost;
     const competitive = point.score * 100 >= bestAtPrice.score * minimumScorePercent;
-    const halfPriceAlternative = point.cost > 0 && byCost.some(peer =>
+    const halfPriceAlternative = byCost.some(peer =>
       peer.cost <= point.cost / 2 && peer.score >= point.score);
     return { point, rank: unbeaten ? 0 : competitive && !halfPriceAlternative ? 1 : 2 };
   });
