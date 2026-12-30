@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { CopilotClient } from '@microsoft/copilot-sdk';
 import { chromium } from 'playwright-core';
 import { openComparison, readPoints } from './chart.ts';
@@ -54,7 +54,6 @@ async function refresh() {
 
 const { result, screenshot, points, catalogDate } = await refresh();
 const files = render(readFileSync('README.md', 'utf8'), result, points, catalogDate);
-mkdirSync('all', { recursive: true });
 for (const [path, content] of Object.entries(files)) writeFileSync(path, content);
 writeFileSync(screenshotPath, screenshot);
 console.log(summary(result));

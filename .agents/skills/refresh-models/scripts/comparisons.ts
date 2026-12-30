@@ -134,6 +134,5 @@ export function render(readme: string, result: ReturnType<typeof compare>, point
     'README.md': readme.replace(section, () => content),
     'data/models.json': JSON.stringify(result.ids, null, 2) + '\n',
     'index.html': redirect('Compare Copilot models', url),
-    'all/index.html': redirect('Compare Copilot models', '../'),
   };
 }

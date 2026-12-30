@@ -115,6 +115,6 @@ npm run refresh
 git diff --stat
 ```
 
-Review this README, the [chart screenshot](data/comparison.png), the [model list](data/models.json), and the bookmark redirect in `index.html`. The old `/all/` URL redirects to the main bookmark.
+Review this README, the [chart screenshot](data/comparison.png), the [model list](data/models.json), and the bookmark redirect in `index.html`.
 
 </details>

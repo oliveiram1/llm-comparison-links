@@ -60,7 +60,7 @@ test('rejects empty results, ambiguous matches and missing README markers', () =
   assert.throws(() => render('handwritten', compare(catalog, options), points, catalogDate), /Missing comparison section/);
 });
 
-test('generates one bookmark and forwards the old all-efforts path to it', () => {
+test('generates only one bookmark redirect', () => {
   const refs = '\n[comparison]: https://example.com/project/';
   const input = `Intro\n<!-- comparisons:start -->old<!-- comparisons:end -->${refs}`;
   const result = compare(catalog, options);
@@ -83,6 +83,5 @@ test('generates one bookmark and forwards the old all-efforts path to it', () =>
   assert.ok(files['index.html'].includes(`href="${url}"`));
   assert.equal(new URL(url).searchParams.get('models'), result.bookmark.join(','));
   assert.equal(new URL(url).hash, '#intelligence-index-vs-cost-per-task-chart');
-  assert.ok(files['all/index.html'].includes('content="0; url=../"'));
-  assert.ok(files['all/index.html'].includes('href="../"'));
+  assert.deepEqual(Object.keys(files).toSorted(), ['README.md', 'data/models.json', 'index.html']);
 });
