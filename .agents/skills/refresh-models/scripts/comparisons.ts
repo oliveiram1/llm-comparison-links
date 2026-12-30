@@ -1,4 +1,5 @@
 import type { Model } from '@microsoft/copilot-sdk';
+import { defaultTable, recommendationTable, type Benchmark } from './recommendations.ts';
 
 export const chart = 'intelligence-index-vs-cost-per-task-chart';
 export const site = 'https://artificialanalysis.ai/models';
@@ -6,7 +7,7 @@ export const site = 'https://artificialanalysis.ai/models';
 type CatalogEntry = Pick<Model, 'id' | 'policy' | 'supportedReasoningEfforts' | 'defaultReasoningEffort'>;
 
 // The unsuffixed option can mean Max on one model and Xhigh on another.
-function baseEffort(label: string) {
+export function baseEffort(label: string) {
   const effort = label.match(/(?:^|\()(non-reasoning|minimal|low|medium|high|xhigh|max)\b/i)?.[1].toLowerCase();
   return effort === 'non-reasoning' ? 'none' : effort;
 }
@@ -65,7 +66,7 @@ function redirect(title: string, url: string) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="refresh" content="0; url=${url}">
-  <title>${title} | IKEA Copilot models</title>
+  <title>${title} | LLM Comparison Links</title>
 </head>
 <body>
   <a href="${url}">${title} on Artificial Analysis</a>
@@ -83,16 +84,38 @@ export function summary(result: ReturnType<typeof compare>) {
   ].filter(Boolean).join('\n\n');
 }
 
-export function render(readme: string, result: ReturnType<typeof compare>) {
+export const screenshotPath = 'data/comparison.png';
+
+export function render(readme: string, result: ReturnType<typeof compare>, points: Benchmark[]) {
   const start = '<!-- comparisons:start -->';
   const end = '<!-- comparisons:end -->';
   const section = /<!-- comparisons:start -->[\s\S]*?<!-- comparisons:end -->/;
   if (!section.test(readme)) throw new Error('Missing comparison section in README.md');
   const defaults = chartUrl(result.defaults);
   const all = chartUrl(result.all);
-  const links = `**[Compare one setting per model](${defaults})** · [Compare all ${result.all.length} settings](${all})`;
+  const bySlug = new Map(points.map(point => [point.slug, point]));
+  const plotted = result.defaults.flatMap(slug => bySlug.get(slug) ?? []);
+  const missing = result.defaults.filter(slug => !bySlug.has(slug));
+  const content = [
+    start,
+    `**[Compare model defaults][defaults]** · **[Explore all ${result.all.length} settings][all]**`,
+    "The first link uses Copilot's default effort where available. The second includes every effort shared by Copilot and Artificial Analysis. Both URLs stay the same when the model list changes.",
+    `[![Artificial Analysis scatter plot of Intelligence Index against cost per task. Open the interactive default comparison.](${screenshotPath})][defaults]`,
+    'Higher scores appear toward the top. Lower costs appear on the left. Faded dots are reference points.',
+    '## Recommended settings',
+    'Each row picks the highest displayed Intelligence Index score within the suggested budget per task. Ties go to the cheaper setting.',
+    recommendationTable(points),
+    'Costs are benchmark averages in USD. Your Copilot bill depends on usage and pricing. Coding makes up [25% of the index](https://artificialanalysis.ai/methodology/intelligence-benchmarking), so test these settings on your own tasks.',
+    `<details>\n<summary>Default scores and coverage (${plotted.length} of ${result.defaults.length} models plotted)</summary>`,
+    defaultTable(plotted),
+    `Artificial Analysis plots ${points.length} of ${result.all.length} selected settings with both a score and a cost.`,
+    missing.length && `Default selections without a plotted result: ${missing.map(slug => `\`${slug}\``).join(', ')}.`,
+    summary(result),
+    '</details>',
+    end,
+  ].filter(Boolean).join('\n\n');
   return {
-    'README.md': readme.replace(section, `${start}\n${links}\n\n${summary(result)}\n${end}`),
+    'README.md': readme.replace(section, () => content),
     'data/models.json': JSON.stringify(result.ids, null, 2) + '\n',
     'index.html': redirect('Compare one setting per model', defaults),
     'all/index.html': redirect('Compare all reasoning efforts', all),

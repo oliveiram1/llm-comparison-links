@@ -1,5 +1,5 @@
 {
-  "name": "ikea-model-tracker",
+  "name": "llm-comparison-links",
   "private": true,
   "type": "module",
   "engines": { "node": ">=24" },
