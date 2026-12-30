@@ -17,11 +17,14 @@ async function copilotModels() {
 
 async function refresh() {
   const models = await copilotModels();
+  const catalogDate = new Date();
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
     const page = await browser.newPage();
-    await page.goto(site, { waitUntil: 'domcontentloaded' });
-    await page.locator(`#${chart}`).getByRole('combobox').click();
+    await page.goto(`${site}#${chart}`, { waitUntil: 'domcontentloaded' });
+    const root = page.locator(`#${chart}`);
+    await root.locator('circle[data-chart-item-id]').first().waitFor();
+    await root.getByRole('combobox').click();
     const options = page.getByRole('option');
     await options.first().waitFor();
     const entries = await options.evaluateAll(items =>
@@ -43,14 +46,14 @@ async function refresh() {
       point.slug === other.slug && point.score === other.score && point.cost === other.cost))) {
       throw new Error('Default and full charts disagree.');
     }
-    return { result, screenshot, points };
+    return { result, screenshot, points, catalogDate };
   } finally {
     await browser.close();
   }
 }
 
-const { result, screenshot, points } = await refresh();
-const files = render(readFileSync('README.md', 'utf8'), result, points);
+const { result, screenshot, points, catalogDate } = await refresh();
+const files = render(readFileSync('README.md', 'utf8'), result, points, catalogDate);
 mkdirSync('all', { recursive: true });
 for (const [path, content] of Object.entries(files)) writeFileSync(path, content);
 writeFileSync(screenshotPath, screenshot);

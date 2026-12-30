@@ -13,7 +13,7 @@ function tooltip(name: string, price: string, score: string) {
 test('reads the exact effort and cost from selected chart points', () => {
   const point = parseTooltip(tooltip('Alpha 1.2 (medium)', '$0.0524', '16'), selected, options);
   assert.deepEqual(point, { slug: 'alpha-1-2-medium', model: 'Alpha 1.2', effort: 'Medium', cost: 0.0524, score: 16 });
-  assert.match(recommendationTable([point]), /\$0\.0524/);
+  assert.match(recommendationTable(new Map([['alpha-1.2', selected]]), [point]), /\| Low complexity \|/);
   assert.equal(parseTooltip(tooltip('Alpha 1.2 (max)', '$1.20', '54'), selected, options).slug, 'alpha-1-2');
 });
 
@@ -24,18 +24,38 @@ test('rejects unselected models, unsupported efforts and missing metrics', () =>
     tooltip('Alpha 1.2 (max)', 'N/A', '49'),
     tooltip('Alpha 1.2 (max)', '$1.20', ''),
   ]) assert.throws(() => parseTooltip(text, selected, options));
-  assert.throws(() => recommend([]), /No plotted settings/);
 });
 
-test('ranks by score within each budget and breaks displayed ties by lower cost', () => {
-  const medium = { slug: 'alpha-1-2-medium', model: 'Alpha 1.2', effort: 'Medium', cost: 0.50, score: 48 };
-  const expensive = { ...medium, slug: 'beta', model: 'Beta', cost: 0.70 };
-  const max = { ...medium, slug: 'alpha-1-2', effort: 'Max', cost: 0.76, score: 54 };
-  const rows = recommend([max, expensive, medium]);
-  assert.equal(rows.length, 8);
-  assert.equal(rows[0].pick, undefined);
-  assert.equal(rows.find(row => row.limit === 0.50)?.pick, medium);
-  assert.equal(rows.find(row => row.limit === 0.75)?.pick, medium);
-  assert.equal(rows.at(-1)?.pick, max);
-  assert.deepEqual(recommend([medium, expensive, max]), rows);
+test('rates each model once and selects an effort at its strongest rating', () => {
+  const alphaLow = { slug: 'alpha-low', model: 'Alpha', effort: 'Low', cost: 0.20, score: 25 };
+  const alphaMedium = { ...alphaLow, slug: 'alpha-medium', effort: 'Medium', cost: 0.47, score: 48 };
+  const alphaMax = { ...alphaLow, slug: 'alpha', effort: 'Max', cost: 1.14, score: 54 };
+  const beta = { slug: 'beta', model: 'Beta', effort: 'Max', cost: 1.20, score: 54 };
+  const gamma = { slug: 'gamma', model: 'Gamma', effort: 'Max', cost: 1.14, score: 45 };
+  const epsilon = { slug: 'epsilon', model: 'Epsilon', effort: 'High', cost: 2.28, score: 54 };
+  const points = [beta, gamma, epsilon, alphaMedium, alphaMax, alphaLow];
+  const models = new Map([
+    ['alpha', ['alpha-low', 'alpha-medium', 'alpha']],
+    ['beta', ['beta']],
+    ['gamma', ['gamma']],
+    ['epsilon', ['epsilon']],
+    ['delta', ['delta']],
+    ['unmatched', []],
+  ]);
+  const rows = recommend(models, points);
+  assert.deepEqual(rows, [
+    { id: 'alpha', rating: 'Highly recommend', point: alphaMedium },
+    { id: 'beta', rating: 'Recommend', point: beta },
+    { id: 'gamma', rating: 'Avoid', point: gamma },
+    { id: 'epsilon', rating: 'Avoid', point: epsilon },
+    { id: 'delta', rating: 'Not rated', point: undefined },
+    { id: 'unmatched', rating: 'Not rated', point: undefined },
+  ]);
+  assert.deepEqual(recommend(models, points.toReversed()), rows);
+  const extraComplex = { slug: 'zeta', model: 'Zeta', effort: 'High', cost: 2, score: 55 };
+  const table = recommendationTable(new Map([...models, ['zeta', ['zeta']]]), [...points, extraComplex]);
+  assert.match(table, /\*\*Beta\*\* \| \*\*Recommend\*\* \| High complexity/);
+  assert.match(table, /\*\*Zeta\*\* \| \*\*Highly recommend\*\* \| Xhigh complexity/);
+  assert.ok(table.indexOf('**Alpha**') < table.indexOf('**Zeta**'));
+  assert.ok(table.indexOf('**Zeta**') < table.indexOf('**Beta**'));
 });
