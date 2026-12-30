@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { chartUrl, compare, render } from '../.agents/skills/refresh-models/scripts/comparisons.ts';
+import { chartUrl, compare, render, screenshotPath } from '../.agents/skills/refresh-models/scripts/comparisons.ts';
 
 const catalog = [
   { id: 'alpha-1.2', defaultReasoningEffort: 'medium', supportedReasoningEfforts: ['none', 'medium', 'max'] },
@@ -15,6 +15,11 @@ const options = new Map([
   ['beta', 'Beta (Xhigh)'],
   ['beta-2', 'Beta 2'],
 ]);
+const points = [
+  { slug: 'alpha-1-2-medium', model: 'Alpha 1.2', effort: 'Medium', score: 40, cost: 0.5 },
+  { slug: 'beta', model: 'Beta', effort: 'Xhigh', score: 42, cost: 1.2 },
+  { slug: 'alpha-1-2', model: 'Alpha 1.2', effort: 'Max', score: 49, cost: 2 },
+];
 
 test('selects defaults and expands only shared efforts, independent of catalog order', () => {
   const result = compare([...catalog, { id: 'auto' }, { id: 'beta-2', policy: { state: 'disabled' } }], options);
@@ -40,19 +45,25 @@ test('rejects empty results, ambiguous matches and missing README markers', () =
   assert.throws(() => compare([], options), /No Copilot models/);
   assert.throws(() => compare(catalog, new Map()), /No Copilot models/);
   assert.throws(() => compare([...catalog, { id: 'alpha-1-2' }], options), /same option/);
-  assert.throws(() => render('handwritten', compare(catalog, options)), /Missing comparison section/);
+  assert.throws(() => render('handwritten', compare(catalog, options), points), /Missing comparison section/);
 });
 
-test('both redirects match the README and repeated generation preserves the surrounding text', () => {
-  const input = 'Intro\n<!-- comparisons:start -->old<!-- comparisons:end -->\nFooter';
+test('keeps stable Pages links and regenerates both chart destinations', () => {
+  const refs = '\n[defaults]: https://example.com/\n[all]: https://example.com/all/';
+  const input = `Intro\n<!-- comparisons:start -->old<!-- comparisons:end -->${refs}`;
   const result = compare(catalog, options);
-  const files = render(input, result);
+  const files = render(input, result, points);
   const readme = files['README.md'];
-  assert.ok(readme.startsWith('Intro\n') && readme.endsWith('\nFooter'));
-  assert.deepEqual(render(readme, result), files);
+  assert.ok(readme.startsWith('Intro\n') && readme.endsWith(refs));
+  assert.deepEqual(render(readme, result, points.toReversed()), files);
+  assert.ok(readme.includes(`](${screenshotPath})][defaults]`));
+  assert.ok(readme.includes('[Compare model defaults][defaults]'));
+  assert.ok(readme.includes('[Explore all 4 settings][all]'));
+  assert.ok(readme.includes('3 of 4 selected settings'));
+  assert.ok(readme.includes('Alpha 1.2 | Max | 49 | $2.00'));
+  assert.ok(!readme.split('<details>')[1].includes('Alpha 1.2 | Max'));
   for (const [path, slugs] of [['index.html', result.defaults], ['all/index.html', result.all]] as const) {
     const url = chartUrl(slugs);
-    assert.ok(readme.includes(`](${url})`));
     assert.ok(files[path].includes(`content="0; url=${url}"`));
     assert.ok(files[path].includes(`href="${url}"`));
     assert.equal(new URL(url).searchParams.get('models'), slugs.join(','));
