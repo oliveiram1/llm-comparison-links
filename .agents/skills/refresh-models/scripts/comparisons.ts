@@ -2,6 +2,7 @@ import type { Model } from '@microsoft/copilot-sdk';
 
 export const chart = 'intelligence-index-vs-cost-per-task-chart';
 export const site = 'https://artificialanalysis.ai/models';
+const bookmarkUrl = 'https://oliveiram1.github.io/llm-comparison-links/';
 
 type CatalogEntry = Pick<Model, 'id' | 'policy' | 'supportedReasoningEfforts'>;
 const bookmarkEfforts = ['medium', 'xhigh'];
@@ -96,22 +97,49 @@ function modelList(ids: string[]) {
   return ids.map(id => `\`${id}\``).join(', ');
 }
 
-export function render(readme: string, result: ReturnType<typeof compare>, points: Benchmark[], catalogDate: Date) {
+export function render(readme: string, result: ReturnType<typeof compare>, catalogDate: Date) {
   const start = '<!-- comparisons:start -->';
   const end = '<!-- comparisons:end -->';
   const section = /<!-- comparisons:start -->[\s\S]*?<!-- comparisons:end -->/;
   if (!section.test(readme)) throw new Error('Missing comparison section in README.md');
   const url = chartUrl(result.bookmark);
-  const plottedSlugs = new Set(points.map(point => point.slug));
-  const plottedCount = result.bookmark.filter(slug => plottedSlugs.has(slug)).length;
+  const includedModelCount = result.ids.length - result.omitted.length;
   const date = catalogDate.toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' });
   const content = [
     start,
-    '## 🔖 [Compare Copilot models][comparison]',
-    '> [!TIP]\n> **Bookmark this link.** The URL stays the same as the catalog changes.',
-    `The bookmark selects **Medium** and **Xhigh** for each model where those efforts are available in both Copilot and Artificial Analysis. **${plottedCount} of ${result.bookmark.length} selected settings** have both a score and a cost on the chart.`,
-    `**Ingka / IKEA catalog as of ${date} (UTC):** ${result.ids.length} models available to the refresh account; ${result.matchedModelCount} matched in Artificial Analysis.`,
+    '## Model Comparison Link',
+    [
+      '> [!TIP]',
+      '> **[Open the live comparison][comparison]**',
+      '>',
+      `> **Updated ${date} (UTC)**\\`,
+      `> ${includedModelCount} of ${result.ids.length} models included in comparison.`,
+      '>',
+      `> [![Open the live comparison: Copilot model intelligence vs. cost per task](${chartImagePath})][comparison]`,
+      '>',
+      '> Bookmark the live link. Its URL stays the same as the catalog changes.',
+    ].join('\n'),
+    'The bookmark selects **Medium** and **Xhigh** for each model.',
     result.omitted.length && `**Available in Copilot but omitted from the bookmark:** ${modelList(result.omitted)}.`,
+    [
+      '<details>',
+      '<summary>URL details</summary>',
+      '',
+      '**Proxy URL (stable bookmark):**',
+      '',
+      '```text',
+      bookmarkUrl,
+      '```',
+      '',
+      '**Destination URL (this revision):**',
+      '',
+      '```text',
+      url,
+      '```',
+      '',
+      '</details>',
+    ].join('\n'),
+    `[comparison]: ${bookmarkUrl}`,
     end,
   ].filter(Boolean).join('\n\n');
   return {

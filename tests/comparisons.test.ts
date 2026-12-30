@@ -18,12 +18,6 @@ const options = new Map([
   ['beta-2', 'Beta 2'],
   ['gamma', 'Gamma (High)'],
 ]);
-const points = [
-  { slug: 'alpha-1-2-medium', model: 'Alpha 1.2', effort: 'Medium', score: 40, cost: 0.5 },
-  { slug: 'beta', model: 'Beta', effort: 'Xhigh', score: 42, cost: 1.2 },
-  { slug: 'alpha-1-2', model: 'Alpha 1.2', effort: 'Max', score: 49, cost: 1.14 },
-  { slug: 'gamma', model: 'Gamma', effort: 'High', score: 20, cost: 3 },
-];
 const catalogDate = new Date('2026-12-29T23:59:59-05:00');
 
 test('bookmarks only shared Medium and Xhigh settings', () => {
@@ -59,23 +53,31 @@ test('rejects empty results, ambiguous matches and missing README markers', () =
   assert.throws(() => compare(catalog, new Map()), /No Copilot models/);
   assert.throws(() => compare([{ id: 'gamma', supportedReasoningEfforts: ['high'] }], options), /No Copilot models have a shared Medium or Xhigh setting/);
   assert.throws(() => compare([...catalog, { id: 'alpha-1-2' }], options), /same option/);
-  assert.throws(() => render('handwritten', compare(catalog, options), points, catalogDate), /Missing comparison section/);
+  assert.throws(() => render('handwritten', compare(catalog, options), catalogDate), /Missing comparison section/);
 });
 
-test('generates only one bookmark redirect', () => {
-  const refs = '\n[comparison]: https://example.com/project/';
+test('generates a dated bookmark card and one redirect', () => {
+  const refs = '\n[guide]: https://example.com/project/';
   const input = `Intro\n<!-- comparisons:start -->\n<details><summary>View the chart and scores</summary></details>\n<!-- comparisons:end -->${refs}`;
   const result = compare(catalog, options);
-  const files = render(input, result, points, catalogDate);
+  const files = render(input, result, catalogDate);
   const readme = files['README.md'];
   assert.ok(readme.startsWith('Intro\n') && readme.endsWith(refs));
-  assert.deepEqual(render(readme, result, points.toReversed(), catalogDate), files);
-  assert.ok(readme.includes('## 🔖 [Compare Copilot models][comparison]'));
-  assert.ok(readme.includes('**2 of 3 selected settings**'));
-  assert.ok(readme.includes('**Ingka / IKEA catalog as of December 30, 2026 (UTC):** 4 models available to the refresh account; 3 matched in Artificial Analysis.'));
+  assert.deepEqual(render(readme, result, catalogDate), files);
+  assert.ok(readme.includes('## Model Comparison Link'));
+  const [card] = readme.match(/^> \[!TIP\](?:\n>.*)+/m) ?? [];
+  assert.ok(card?.includes('**[Open the live comparison][comparison]**'));
+  assert.ok(card.includes('> **Updated December 30, 2026 (UTC)**'));
+  assert.ok(card.includes('> 2 of 4 models included in comparison.'));
+  assert.match(card, /^> \[!\[[^\]]+\]\(data\/comparison\.png\)\]\[comparison\]$/m);
   assert.ok(readme.includes('**Available in Copilot but omitted from the bookmark:** `gamma`, `unlisted`.'));
   assert.doesNotMatch(readme, /View the chart and scores|Cost\/task|`alpha-1\.2`/i);
   const url = chartUrl(result.bookmark);
+  const [, details] = readme.match(/<details>\n<summary>URL details<\/summary>([\s\S]*?)<\/details>/) ?? [];
+  const bookmarkUrl = readme.match(/^\[comparison\]: (\S+)$/m)?.[1];
+  assert.ok(bookmarkUrl);
+  assert.ok(details?.includes(`**Proxy URL (stable bookmark):**\n\n\`\`\`text\n${bookmarkUrl}\n\`\`\``));
+  assert.ok(details.includes(`\n${url}\n`));
   assert.ok(files['index.html'].includes(`content="0; url=${url}"`));
   assert.ok(files['index.html'].includes(`href="${url}"`));
   assert.equal(new URL(url).searchParams.get('models'), 'alpha-1-2-medium,beta-medium,beta');

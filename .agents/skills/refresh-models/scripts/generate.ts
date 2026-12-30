@@ -45,15 +45,15 @@ async function refresh() {
     ]);
     const image = readFileSync(await download.path());
     if (image.subarray(0, 8).toString('hex') !== pngSignature) throw new Error('Chart download is not a PNG image.');
-    const points = await readPoints(bookmark, result.bookmark, optionsById);
-    return { result, image, points, catalogDate };
+    await readPoints(bookmark, result.bookmark, optionsById);
+    return { result, image, catalogDate };
   } finally {
     await browser.close();
   }
 }
 
-const { result, image, points, catalogDate } = await refresh();
-const files = render(readFileSync('README.md', 'utf8'), result, points, catalogDate);
+const { result, image, catalogDate } = await refresh();
+const files = render(readFileSync('README.md', 'utf8'), result, catalogDate);
 for (const [path, content] of Object.entries(files)) writeFileSync(path, content);
 writeFileSync(chartImagePath, image);
 console.log(summary(result));
