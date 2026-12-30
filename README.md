@@ -2,7 +2,7 @@
 
 Bookmarks for model comparisons. Each link keeps the same address as its model list changes.
 
-<!-- comparisons:start -->
+<!-- comparisons:ingka:start -->
 
 ## IKEA Copilot subscription
 
@@ -35,7 +35,7 @@ https://artificialanalysis.ai/models?models=claude-haiku-5-5-medium%2Cclaude-hai
 
 [ikea-bookmark]: https://oliveiram1.github.io/llm-comparison-links/ingka/
 
-<!-- comparisons:end -->
+<!-- comparisons:ingka:end -->
 
 ### Refresh the IKEA comparison
 

@@ -53,17 +53,27 @@ test('rejects empty results, ambiguous matches and missing README markers', () =
   assert.throws(() => compare(catalog, new Map()), /No Copilot models/);
   assert.throws(() => compare([{ id: 'gamma', supportedReasoningEfforts: ['high'] }], options), /No Copilot models have a shared Medium or Xhigh setting/);
   assert.throws(() => compare([...catalog, { id: 'alpha-1-2' }], options), /same option/);
-  assert.throws(() => render('handwritten', compare(catalog, options), catalogDate), /Missing comparison section/);
+  assert.throws(() => render('handwritten', compare(catalog, options), catalogDate), /Missing or invalid Ingka comparison section/);
 });
 
 test('refreshes the IKEA proxy section and leaves neighboring entries in place', () => {
-  const nextEntry = '\n\n## Another comparison\n\n[Open comparison](https://example.com/)';
-  const input = `Intro\n<!-- comparisons:start -->\nOutdated comparison\n<!-- comparisons:end -->${nextEntry}`;
+  const before = 'Intro\n<!-- comparisons:start -->\n';
+  const after = [
+    '',
+    '<!-- comparisons:another:start -->',
+    '## Another comparison',
+    '[Open comparison](https://example.com/)',
+    '<!-- comparisons:another:end -->',
+    '<!-- comparisons:end -->',
+  ].join('\n');
+  const input = `${before}<!-- comparisons:ingka:start -->\nOutdated comparison\n<!-- comparisons:ingka:end -->${after}`;
   const result = compare(catalog, options);
   const files = render(input, result, catalogDate);
   const readme = files['README.md'];
-  assert.ok(readme.startsWith('Intro\n') && readme.endsWith(nextEntry));
+  assert.ok(readme.startsWith(before) && readme.endsWith(after));
   assert.deepEqual(render(readme, result, catalogDate), files);
+  const misplacedEnd = input.replace('\n<!-- comparisons:ingka:end -->', '') + '\n<!-- comparisons:ingka:end -->';
+  assert.throws(() => render(misplacedEnd, result, catalogDate), /Missing or invalid Ingka comparison section/);
   assert.match(readme, /^## IKEA Copilot subscription$/m);
   assert.ok(readme.includes('[Open IKEA Copilot comparison][ikea-bookmark]'));
   assert.ok(readme.includes('**2 of 4 models** · Updated December 30, 2026 UTC'));

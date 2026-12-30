@@ -98,10 +98,14 @@ function modelList(ids: string[]) {
 }
 
 export function render(readme: string, result: ReturnType<typeof compare>, catalogDate: Date) {
-  const start = '<!-- comparisons:start -->';
-  const end = '<!-- comparisons:end -->';
-  const section = /<!-- comparisons:start -->[\s\S]*?<!-- comparisons:end -->/;
-  if (!section.test(readme)) throw new Error('Missing comparison section in README.md');
+  const start = '<!-- comparisons:ingka:start -->';
+  const end = '<!-- comparisons:ingka:end -->';
+  const startIndex = readme.indexOf(start);
+  const endIndex = readme.indexOf(end);
+  if (startIndex < 0 || endIndex < startIndex + start.length ||
+      readme.slice(startIndex + start.length, endIndex).includes('<!-- comparisons:')) {
+    throw new Error('Missing or invalid Ingka comparison section in README.md');
+  }
   const url = chartUrl(result.bookmark);
   const includedModelCount = result.ids.length - result.omitted.length;
   const date = catalogDate.toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' });
@@ -125,7 +129,7 @@ export function render(readme: string, result: ReturnType<typeof compare>, catal
     end,
   ].join('\n\n');
   return {
-    'README.md': readme.replace(section, () => content),
+    'README.md': readme.slice(0, startIndex) + content + readme.slice(endIndex + end.length),
     'data/models.json': JSON.stringify(result.ids, null, 2) + '\n',
     'ingka/index.html': redirect('Compare IKEA Copilot models', url),
   };
