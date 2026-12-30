@@ -1,23 +1,21 @@
 # LLM Comparison Links
 
-Bookmarkable [Artificial Analysis](https://artificialanalysis.ai) comparisons for Ingka / IKEA coworkers. Each refresh automatically filters the charts to the models available to our GitHub Copilot account. Use the [model recommendations](#model-recommendations) to pick a model and reasoning effort for your task.
+A bookmarkable [Artificial Analysis](https://artificialanalysis.ai) comparison for Ingka / IKEA coworkers. Each refresh filters the chart to models available to our GitHub Copilot account. Use the [model recommendations](#model-recommendations) to pick a model for your task.
 
 <!-- comparisons:start -->
 
+## 🔖 [Compare Copilot models][comparison]
+
 > [!TIP]
-> **Bookmark these links.** The URLs stay the same as the catalog changes.
+> **Bookmark this link.** The URL stays the same as the catalog changes.
 
-## 🔖 [Compare model defaults][defaults]
-
-One setting per model, using Copilot's default reasoning effort where available. **11 of 16 selected models** have both a score and a cost on the chart.
-
-## 🔖 [Compare all efforts][all]
-
-Every reasoning effort available in both Copilot and Artificial Analysis. **53 of 72 selected settings** have both a score and a cost on the chart.
+Compare up to two efforts per model: Copilot's default, where available, and the highest shared effort. If the default is already the highest, the chart pairs it with the lowest shared effort. **22 of 30 selected settings** have both a score and a cost on the chart.
 
 **Ingka / IKEA catalog as of December 30, 2026 (UTC):** 17 models available to the refresh account; 16 matched in Artificial Analysis.
 
-**Excluded from both links (no match):** `mai-code-2-flash`.
+**Only one shared setting:** `gpt-5.3-codex`, `mai-code-2`.
+
+**Excluded from the comparison (no match):** `mai-code-2-flash`.
 
 ## Model recommendations
 
@@ -57,12 +55,12 @@ For each model, the suggestion uses the cheapest effort in its best rating that 
 
 </details>
 
-Costs are benchmark averages in USD. Your Copilot bill depends on usage and pricing. Coding makes up [25% of the index](https://artificialanalysis.ai/methodology/intelligence-benchmarking), so test these settings on your own tasks.
+Recommendations consider every shared effort with benchmark data, including settings outside the bookmark. Costs are benchmark averages in USD. Your Copilot bill depends on usage and pricing. Coding makes up [25% of the index](https://artificialanalysis.ai/methodology/intelligence-benchmarking), so test these settings on your own tasks.
 
 <details>
-<summary>View the default chart and scores</summary>
+<summary>View the chart and scores</summary>
 
-[![Artificial Analysis scatter plot of Intelligence Index against cost per task. Open the interactive default comparison.](data/comparison.png)][defaults]
+[![Artificial Analysis scatter plot of Intelligence Index against cost per task. Open the interactive comparison.](data/comparison.png)][comparison]
 
 Higher scores appear toward the top. Lower costs appear on the left. Faded dots are reference points.
 
@@ -70,17 +68,28 @@ Higher scores appear toward the top. Lower costs appear on the left. Faded dots 
 | :--- | :--- | ---: | ---: |
 | GPT-6 Luna | Medium | 16 | $0.0524 |
 | GPT-6.1 Terra | Medium | 34 | $0.20 |
+| GPT-6 Luna | Max | 24 | $0.27 |
 | Claude Haiku 5.5 | Medium | 22 | $0.46 |
 | GPT-6.2 Sol | Medium | 48 | $0.47 |
 | Claude Sonnet 5.6 | Medium | 49 | $0.74 |
 | Gemini Helium | Medium | 40 | $0.91 |
 | Claude Sonnet 5.5 | Medium | 28 | $0.94 |
 | Gemini 4 Hydrogen | Medium | 36 | $0.95 |
+| GPT-6.1 Terra | Max | 47 | $1.08 |
+| GPT-6.2 Sol | Max | 54 | $1.14 |
 | GPT-6.3 Astra | Medium | 54 | $1.20 |
+| Gemini Helium | High | 50 | $2.25 |
+| Claude Haiku 5.5 | Max | 34 | $2.28 |
 | Claude Opus 5.5 | Medium | 45 | $2.91 |
 | Gemini 4 Neon | Medium | 51 | $3.58 |
+| Gemini 4 Hydrogen | Xhigh | 51 | $3.74 |
+| Claude Sonnet 5.6 | Max | 59 | $7.96 |
+| GPT-6.3 Astra | Max | 61 | $9.33 |
+| Gemini 4 Neon | Xhigh | 59 | $10.81 |
+| Claude Opus 5.5 | Max | 55 | $12.22 |
+| Claude Sonnet 5.5 | Max | 52 | $12.24 |
 
-**Selected defaults without a plotted result:** `claude-sonnet-5-medium`, `gpt-5-3-codex`, `gpt-5-6-luna-medium`, `gpt-5-6-sol-medium`, `mai-code-2`.
+**Selected settings without a plotted result:** `claude-sonnet-5-medium`, `claude-sonnet-5`, `gpt-5-3-codex`, `gpt-5-6-luna-medium`, `gpt-5-6-luna`, `gpt-5-6-sol-medium`, `gpt-5-6-sol`, `mai-code-2`.
 
 **Using a fallback effort:** `gpt-5.3-codex`, `mai-code-2`.
 
@@ -88,12 +97,11 @@ Higher scores appear toward the top. Lower costs appear on the left. Faded dots 
 
 <!-- comparisons:end -->
 
-[defaults]: https://oliveiram1.github.io/llm-comparison-links/
-[all]: https://oliveiram1.github.io/llm-comparison-links/all/
+[comparison]: https://oliveiram1.github.io/llm-comparison-links/
 
 ## How to update the table
 
-Run `@refresh-models` in OpenCode or `/refresh-models` in Copilot CLI. The [refresh skill](.agents/skills/refresh-models/SKILL.md) uses your signed-in account, checks both charts in Chrome and updates the screenshot and tables. It commits and pushes changes to your current branch. GitHub Pages updates both bookmark URLs when the changes reach `main`.
+Run `@refresh-models` in OpenCode or `/refresh-models` in Copilot CLI. The [refresh skill](.agents/skills/refresh-models/SKILL.md) uses your signed-in account, checks the chart in Chrome and updates the screenshot and recommendations. It commits and pushes changes to your current branch. The chart behind the bookmark updates when the changes reach `main`.
 
 <details>
 <summary>Preview locally without publishing</summary>
@@ -107,6 +115,6 @@ npm run refresh
 git diff --stat
 ```
 
-Review this README, the [chart screenshot](data/comparison.png), the [model list](data/models.json) and the redirects in `index.html` and `all/index.html`.
+Review this README, the [chart screenshot](data/comparison.png), the [model list](data/models.json), and the bookmark redirect in `index.html`. The old `/all/` URL redirects to the main bookmark.
 
 </details>

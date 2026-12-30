@@ -76,7 +76,7 @@ export function recommendationTable(variantsByModel: ReadonlyMap<string, string[
   return ['Recommendations compare benchmark score and cost. Suggested tasks range from routine edits to complex work.', table, guide].join('\n\n');
 }
 
-export function defaultTable(points: Benchmark[]) {
+export function benchmarkTable(points: Benchmark[]) {
   return [
     '| Model | Effort | Index | Cost/task |',
     '| :--- | :--- | ---: | ---: |',

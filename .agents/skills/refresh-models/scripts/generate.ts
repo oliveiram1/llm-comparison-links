@@ -34,17 +34,17 @@ async function refresh() {
     const optionsById = new Map(entries);
     const result = compare(models, optionsById);
 
-    const defaults = await openComparison(await browser.newPage({
+    const bookmark = await openComparison(await browser.newPage({
       viewport: { width: 1280, height: 1050 }, deviceScaleFactor: 2, colorScheme: 'light',
-    }), result.defaults);
-    const screenshot = await defaults.locator('.recharts-wrapper').screenshot({ animations: 'disabled' });
-    const defaultPoints = await readPoints(defaults, result.defaults, optionsById);
+    }), result.bookmark);
+    const screenshot = await bookmark.locator('.recharts-wrapper').screenshot({ animations: 'disabled' });
+    const bookmarkPoints = await readPoints(bookmark, result.bookmark, optionsById);
     const all = await openComparison(await browser.newPage({ viewport: { width: 1680, height: 1140 } }), result.all);
     const points = await readPoints(all, result.all, optionsById);
-    const shared = points.filter(point => result.defaults.includes(point.slug));
-    if (shared.length !== defaultPoints.length || shared.some(point => !defaultPoints.some(other =>
+    const shared = points.filter(point => result.bookmark.includes(point.slug));
+    if (shared.length !== bookmarkPoints.length || shared.some(point => !bookmarkPoints.some(other =>
       point.slug === other.slug && point.score === other.score && point.cost === other.cost))) {
-      throw new Error('Default and full charts disagree.');
+      throw new Error('Bookmark and full benchmark charts disagree.');
     }
     return { result, screenshot, points, catalogDate };
   } finally {
