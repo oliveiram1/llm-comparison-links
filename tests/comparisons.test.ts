@@ -64,12 +64,12 @@ test('generates a dated bookmark card and one redirect', () => {
   const readme = files['README.md'];
   assert.ok(readme.startsWith('Intro\n') && readme.endsWith(refs));
   assert.deepEqual(render(readme, result, catalogDate), files);
+  assert.ok(readme.includes('## Model Comparison Link'));
   const [card] = readme.match(/^> \[!TIP\](?:\n>.*)+/m) ?? [];
   assert.ok(card?.includes('**[Open the live comparison][comparison]**'));
   assert.ok(card.includes('> **Updated December 30, 2026 (UTC)**'));
   assert.ok(card.includes('> 2 of 4 models included in comparison.'));
   assert.match(card, /^> \[!\[[^\]]+\]\(data\/comparison\.png\)\]\[comparison\]$/m);
-  assert.ok(readme.includes('**Ingka / IKEA catalog:** 4 models available to the refresh account; 3 matched in Artificial Analysis.'));
   assert.ok(readme.includes('**Available in Copilot but omitted from the bookmark:** `gamma`, `unlisted`.'));
   assert.doesNotMatch(readme, /View the chart and scores|Cost\/task|`alpha-1\.2`/i);
   const url = chartUrl(result.bookmark);

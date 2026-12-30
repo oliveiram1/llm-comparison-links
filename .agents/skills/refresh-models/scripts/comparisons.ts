@@ -106,7 +106,7 @@ export function render(readme: string, result: ReturnType<typeof compare>, catal
   const date = catalogDate.toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' });
   const content = [
     start,
-    '## Compare Copilot models',
+    '## Model Comparison Link',
     [
       '> [!TIP]',
       '> **[Open the live comparison][comparison]**',
@@ -118,8 +118,7 @@ export function render(readme: string, result: ReturnType<typeof compare>, catal
       '>',
       '> Bookmark the live link. Its URL stays the same as the catalog changes.',
     ].join('\n'),
-    'The bookmark selects **Medium** and **Xhigh** for each model where those efforts are available in both Copilot and Artificial Analysis.',
-    `**Ingka / IKEA catalog:** ${result.ids.length} models available to the refresh account; ${result.matchedModelCount} matched in Artificial Analysis.`,
+    'The bookmark selects **Medium** and **Xhigh** for each model.',
     result.omitted.length && `**Available in Copilot but omitted from the bookmark:** ${modelList(result.omitted)}.`,
     end,
   ].filter(Boolean).join('\n\n');

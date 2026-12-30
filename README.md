@@ -1,6 +1,6 @@
 # README
 
-A bookmarkable comparison link for AI models. The URL filters the charts on Artificial Analysis to models that are available for use. These charts help decide which models to use for a given task while optimizing for cost. 
+A bookmarkable comparison link for AI models. The URL filters the charts on Artificial Analysis to models that are available for use. These charts help decide which models to use for a given task while optimizing for cost.
 
 <!-- comparisons:start -->
 
@@ -17,7 +17,6 @@ A bookmarkable comparison link for AI models. The URL filters the charts on Arti
 > Bookmark the live link. Its URL stays the same as the catalog changes.
 
 The bookmark selects **Medium** and **Xhigh** for each model.
-
 
 **Available in Copilot but omitted from the bookmark:** `mai-code-2`, `mai-code-2-flash`.
 
