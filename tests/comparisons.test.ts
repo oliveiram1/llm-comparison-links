@@ -56,28 +56,26 @@ test('rejects empty results, ambiguous matches and missing README markers', () =
   assert.throws(() => render('handwritten', compare(catalog, options), catalogDate), /Missing comparison section/);
 });
 
-test('generates a dated bookmark card and one redirect', () => {
-  const refs = '\n[guide]: https://example.com/project/';
-  const input = `Intro\n<!-- comparisons:start -->\n<details><summary>View the chart and scores</summary></details>\n<!-- comparisons:end -->${refs}`;
+test('refreshes the IKEA proxy section and leaves neighboring entries in place', () => {
+  const nextEntry = '\n\n## Another comparison\n\n[Open comparison](https://example.com/)';
+  const input = `Intro\n<!-- comparisons:start -->\nOutdated comparison\n<!-- comparisons:end -->${nextEntry}`;
   const result = compare(catalog, options);
   const files = render(input, result, catalogDate);
   const readme = files['README.md'];
-  assert.ok(readme.startsWith('Intro\n') && readme.endsWith(refs));
+  assert.ok(readme.startsWith('Intro\n') && readme.endsWith(nextEntry));
   assert.deepEqual(render(readme, result, catalogDate), files);
-  assert.ok(readme.includes('## Model Comparison Link'));
-  const [card] = readme.match(/^> \[!TIP\](?:\n>.*)+/m) ?? [];
-  assert.ok(card?.includes('**[Open the live comparison][comparison]**'));
-  assert.ok(card.includes('> **Updated December 30, 2026 (UTC)**'));
-  assert.ok(card.includes('> 2 of 4 models included in comparison.'));
-  assert.match(card, /^> \[!\[[^\]]+\]\(data\/comparison\.png\)\]\[comparison\]$/m);
-  assert.ok(readme.includes('**Available in Copilot but omitted from the bookmark:** `gamma`, `unlisted`.'));
-  assert.doesNotMatch(readme, /View the chart and scores|Cost\/task|`alpha-1\.2`/i);
+  assert.match(readme, /^## IKEA Copilot subscription$/m);
+  assert.ok(readme.includes('[Open IKEA Copilot comparison][ikea-bookmark]'));
+  assert.ok(readme.includes('**2 of 4 models** · Updated December 30, 2026 UTC'));
+  assert.match(readme, /^\[!\[[^\]]+\]\(data\/comparison\.png\)\]\[ikea-bookmark\]$/m);
+  assert.ok(readme.includes('Omitted: `gamma`, `unlisted`.'));
+  assert.doesNotMatch(readme, /Outdated comparison|`alpha-1\.2`/);
   const url = chartUrl(result.bookmark);
-  const [, details] = readme.match(/<details>\n<summary>URL details<\/summary>([\s\S]*?)<\/details>/) ?? [];
-  const bookmarkUrl = readme.match(/^\[comparison\]: (\S+)$/m)?.[1];
-  assert.ok(bookmarkUrl);
-  assert.ok(details?.includes(`**Proxy URL (stable bookmark):**\n\n\`\`\`text\n${bookmarkUrl}\n\`\`\``));
-  assert.ok(details.includes(`\n${url}\n`));
+  const bookmarkUrl = readme.match(/^\[ikea-bookmark\]: (\S+)$/m)?.[1];
+  assert.equal(bookmarkUrl, 'https://oliveiram1.github.io/llm-comparison-links/');
+  const [details] = readme.match(/<details>\n<summary>URL details<\/summary>[\s\S]*?<\/details>/) ?? [];
+  assert.ok(details?.includes(`**Proxy URL (bookmark this)**\n\n\`\`\`text\n${bookmarkUrl}\n\`\`\``));
+  assert.ok(details.includes(`**Current destination**\n\n\`\`\`text\n${url}\n\`\`\``));
   assert.ok(files['index.html'].includes(`content="0; url=${url}"`));
   assert.ok(files['index.html'].includes(`href="${url}"`));
   assert.equal(new URL(url).searchParams.get('models'), 'alpha-1-2-medium,beta-medium,beta');
