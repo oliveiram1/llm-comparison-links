@@ -1,4 +1,4 @@
-# README
+# LLM Comparison Links
 
 A bookmarkable comparison link for AI models. The URL filters the charts on Artificial Analysis to models that are available for use. These charts help decide which models to use for a given task while optimizing for cost.
 
