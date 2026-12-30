@@ -22,7 +22,7 @@ Medium and Xhigh reasoning settings where available. Omitted: `mai-code-2`, `mai
 **Proxy URL (bookmark this)**
 
 ```text
-https://oliveiram1.github.io/llm-comparison-links/
+https://oliveiram1.github.io/llm-comparison-links/ingka/
 ```
 
 **Current destination**
@@ -33,7 +33,7 @@ https://artificialanalysis.ai/models?models=claude-haiku-5-5-medium%2Cclaude-hai
 
 </details>
 
-[ikea-bookmark]: https://oliveiram1.github.io/llm-comparison-links/
+[ikea-bookmark]: https://oliveiram1.github.io/llm-comparison-links/ingka/
 
 <!-- comparisons:end -->
 
@@ -48,6 +48,6 @@ npm run refresh
 git diff --stat
 ```
 
-`npm run refresh` updates this README, the [chart image](data/comparison.png), the [model list](data/models.json), and the [redirect](index.html) locally.
+`npm run refresh` updates this README, the [chart image](data/comparison.png), the [model list](data/models.json), and the [IKEA redirect](ingka/index.html) locally.
 
 To commit and push a refresh, run the [refresh skill](.agents/skills/refresh-models/SKILL.md) with `@refresh-models` in OpenCode or `/refresh-models` in Copilot CLI. The live comparison updates when the changes reach `main`.

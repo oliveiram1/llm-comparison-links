@@ -2,7 +2,7 @@ import type { Model } from '@microsoft/copilot-sdk';
 
 export const chart = 'intelligence-index-vs-cost-per-task-chart';
 export const site = 'https://artificialanalysis.ai/models';
-const bookmarkUrl = 'https://oliveiram1.github.io/llm-comparison-links/';
+const bookmarkUrl = 'https://oliveiram1.github.io/llm-comparison-links/ingka/';
 
 type CatalogEntry = Pick<Model, 'id' | 'policy' | 'supportedReasoningEfforts'>;
 const bookmarkEfforts = ['medium', 'xhigh'];
@@ -127,6 +127,6 @@ export function render(readme: string, result: ReturnType<typeof compare>, catal
   return {
     'README.md': readme.replace(section, () => content),
     'data/models.json': JSON.stringify(result.ids, null, 2) + '\n',
-    'index.html': redirect('Compare Copilot models', url),
+    'ingka/index.html': redirect('Compare IKEA Copilot models', url),
   };
 }

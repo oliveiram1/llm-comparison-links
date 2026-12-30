@@ -72,13 +72,13 @@ test('refreshes the IKEA proxy section and leaves neighboring entries in place',
   assert.doesNotMatch(readme, /Outdated comparison|`alpha-1\.2`/);
   const url = chartUrl(result.bookmark);
   const bookmarkUrl = readme.match(/^\[ikea-bookmark\]: (\S+)$/m)?.[1];
-  assert.equal(bookmarkUrl, 'https://oliveiram1.github.io/llm-comparison-links/');
+  assert.equal(bookmarkUrl, 'https://oliveiram1.github.io/llm-comparison-links/ingka/');
   const [details] = readme.match(/<details>\n<summary>URL details<\/summary>[\s\S]*?<\/details>/) ?? [];
   assert.ok(details?.includes(`**Proxy URL (bookmark this)**\n\n\`\`\`text\n${bookmarkUrl}\n\`\`\``));
   assert.ok(details.includes(`**Current destination**\n\n\`\`\`text\n${url}\n\`\`\``));
-  assert.ok(files['index.html'].includes(`content="0; url=${url}"`));
-  assert.ok(files['index.html'].includes(`href="${url}"`));
+  assert.ok(files['ingka/index.html'].includes(`content="0; url=${url}"`));
+  assert.ok(files['ingka/index.html'].includes(`href="${url}"`));
   assert.equal(new URL(url).searchParams.get('models'), 'alpha-1-2-medium,beta-medium,beta');
   assert.equal(new URL(url).hash, '#intelligence-index-vs-cost-per-task-chart');
-  assert.deepEqual(Object.keys(files).toSorted(), ['README.md', 'data/models.json', 'index.html']);
+  assert.deepEqual(Object.keys(files).toSorted(), ['README.md', 'data/models.json', 'ingka/index.html']);
 });
