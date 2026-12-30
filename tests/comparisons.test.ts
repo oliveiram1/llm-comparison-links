@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { chartUrl, compare, render, screenshotPath } from '../.agents/skills/refresh-models/scripts/comparisons.ts';
+import { chartImagePath, chartUrl, compare, render } from '../.agents/skills/refresh-models/scripts/comparisons.ts';
 
 const catalog = [
   { id: 'alpha-1.2', defaultReasoningEffort: 'max', supportedReasoningEfforts: ['none', 'medium', 'max'] },
@@ -71,7 +71,7 @@ test('generates only one bookmark redirect', () => {
   const readme = files['README.md'];
   assert.ok(readme.startsWith('Intro\n') && readme.endsWith(refs));
   assert.deepEqual(render(readme, result, points.toReversed(), catalogDate), files);
-  assert.ok(readme.includes(`](${screenshotPath})][comparison]`));
+  assert.ok(readme.includes(`](${chartImagePath})][comparison]`));
   assert.ok(readme.includes('## 🔖 [Compare Copilot models][comparison]'));
   assert.ok(readme.includes('**2 of 3 selected settings**'));
   assert.ok(readme.includes('**Only one bookmark setting:** `alpha-1.2`.'));

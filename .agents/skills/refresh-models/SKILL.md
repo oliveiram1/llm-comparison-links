@@ -1,6 +1,6 @@
 ---
 name: refresh-models
-description: Refreshes the Copilot comparison bookmark, chart screenshot and benchmark table. Use only when the user explicitly requests a model refresh or preview.
+description: Refreshes the Copilot comparison bookmark, chart image and benchmark table. Use only when the user explicitly requests a model refresh or preview.
 disable-model-invocation: true
 ---
 
@@ -9,7 +9,7 @@ disable-model-invocation: true
 Run from the repository root. Use the existing Copilot CLI and Git sign-ins. Never request, print, or store tokens.
 
 1. Run `git status -sb`. Stop before changing files if the branch is detached, has unrelated commits awaiting push, or the working tree is dirty. Check that `origin` is the intended repository. Use the account whose Copilot catalog should appear in the links.
-2. Run `npm ci`, `npm test`, then `npm run refresh`. Chrome verifies the single bookmark, captures its chart, and reads the plotted scores and costs. Select only shared Medium and Xhigh efforts. Include whichever is available when only one matches, and omit models when neither matches. If any step fails, stop without publishing and explain the failure. If authentication expired, ask the user to sign in with `copilot login`.
+2. Run `npm ci`, `npm test`, then `npm run refresh`. Chrome verifies the single bookmark, downloads the chart using **Download chart as image**, and reads the plotted scores and costs. Select only shared Medium and Xhigh efforts. Include whichever is available when only one matches, and omit models when neither matches. If any step fails, stop without publishing and explain the failure. If authentication expired, ask the user to sign in with `copilot login`.
 3. Review `git diff --stat` and `git diff -- data/models.json README.md`. Check the dated catalog, unmatched models and plotted counts below the bookmark. Open `data/comparison.png` and check the labels, axes and attribution. Stop for review if the image is obscured, the catalog or plotted coverage unexpectedly shrank, or a previously matched model lost all its variants. Never guess IDs or fill in missing scores or costs.
 4. Check that the benchmark table lists only plotted bookmark settings. List selected settings without a plotted result below the table.
 5. If unchanged, report that the comparison is current and stop. If only the catalog date advanced, say so. For a preview, leave the diff for review without committing or pushing.

@@ -62,7 +62,7 @@ Costs are benchmark averages in USD. Your Copilot bill depends on usage and pric
 
 ## How to refresh the comparison
 
-Run `@refresh-models` in OpenCode or `/refresh-models` in Copilot CLI. The [refresh skill](.agents/skills/refresh-models/SKILL.md) uses your signed-in account, checks the chart in Chrome, and updates the screenshot and benchmark table. It commits and pushes changes to your current branch. The chart behind the bookmark updates when the changes reach `main`.
+Run `@refresh-models` in OpenCode or `/refresh-models` in Copilot CLI. The [refresh skill](.agents/skills/refresh-models/SKILL.md) uses your signed-in account, checks the chart in Chrome, and updates the downloaded chart image and benchmark table. It commits and pushes changes to your current branch. The chart behind the bookmark updates when the changes reach `main`.
 
 <details>
 <summary>Preview locally without publishing</summary>
@@ -76,6 +76,6 @@ npm run refresh
 git diff --stat
 ```
 
-Review this README, the [chart screenshot](data/comparison.png), the [model list](data/models.json), and the bookmark redirect in `index.html`.
+Review this README, the [chart image](data/comparison.png), the [model list](data/models.json), and the bookmark redirect in `index.html`.
 
 </details>

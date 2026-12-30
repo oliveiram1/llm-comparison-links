@@ -2,7 +2,9 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { CopilotClient } from '@microsoft/copilot-sdk';
 import { chromium } from 'playwright-core';
 import { openComparison, readPoints } from './chart.ts';
-import { chart, compare, render, screenshotPath, site, summary } from './comparisons.ts';
+import { chart, chartImagePath, compare, render, site, summary } from './comparisons.ts';
+
+const pngSignature = '89504e470d0a1a0a';
 
 async function copilotModels() {
   const client = new CopilotClient({ mode: 'coding-agent' });
@@ -37,16 +39,21 @@ async function refresh() {
     const bookmark = await openComparison(await browser.newPage({
       viewport: { width: 1280, height: 1050 }, deviceScaleFactor: 2, colorScheme: 'light',
     }), result.bookmark);
-    const screenshot = await bookmark.locator('.recharts-wrapper').screenshot({ animations: 'disabled' });
+    const [download] = await Promise.all([
+      bookmark.page().waitForEvent('download', { timeout: 30_000 }),
+      bookmark.getByRole('button', { name: 'Download chart as image', exact: true }).click({ timeout: 30_000 }),
+    ]);
+    const image = readFileSync(await download.path());
+    if (image.subarray(0, 8).toString('hex') !== pngSignature) throw new Error('Chart download is not a PNG image.');
     const points = await readPoints(bookmark, result.bookmark, optionsById);
-    return { result, screenshot, points, catalogDate };
+    return { result, image, points, catalogDate };
   } finally {
     await browser.close();
   }
 }
 
-const { result, screenshot, points, catalogDate } = await refresh();
+const { result, image, points, catalogDate } = await refresh();
 const files = render(readFileSync('README.md', 'utf8'), result, points, catalogDate);
 for (const [path, content] of Object.entries(files)) writeFileSync(path, content);
-writeFileSync(screenshotPath, screenshot);
+writeFileSync(chartImagePath, image);
 console.log(summary(result));

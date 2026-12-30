@@ -97,7 +97,7 @@ export function summary(result: ReturnType<typeof compare>) {
   ].filter(Boolean).join('\n\n');
 }
 
-export const screenshotPath = 'data/comparison.png';
+export const chartImagePath = 'data/comparison.png';
 
 function modelList(ids: string[]) {
   return ids.map(id => `\`${id}\``).join(', ');
@@ -131,7 +131,7 @@ export function render(readme: string, result: ReturnType<typeof compare>, point
     result.otherEffortsOnly.length && `**Other efforts only (omitted from bookmark):** ${modelList(result.otherEffortsOnly)}.`,
     `**No match in Artificial Analysis:** ${result.unmatched.length ? modelList(result.unmatched) : 'None'}.`,
     '<details>\n<summary>View the chart and scores</summary>',
-    `[![Artificial Analysis scatter plot of Intelligence Index against cost per task. Open the interactive comparison.](${screenshotPath})][comparison]`,
+    `[![Artificial Analysis scatter plot of Intelligence Index against cost per task. Open the interactive comparison.](${chartImagePath})][comparison]`,
     'Higher scores appear toward the top. Lower costs appear on the left. Faded dots are reference points.',
     'Costs are benchmark averages in USD. Your Copilot bill depends on usage and pricing.',
     benchmarkTable(plotted),
