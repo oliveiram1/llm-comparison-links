@@ -76,7 +76,7 @@ test('generates a dated bookmark card and one redirect', () => {
   const [, details] = readme.match(/<details>\n<summary>URL details<\/summary>([\s\S]*?)<\/details>/) ?? [];
   const bookmarkUrl = readme.match(/^\[comparison\]: (\S+)$/m)?.[1];
   assert.ok(bookmarkUrl);
-  assert.ok(details?.includes(`**Proxy URL (stable bookmark):** <${bookmarkUrl}>`));
+  assert.ok(details?.includes(`**Proxy URL (stable bookmark):**\n\n\`\`\`text\n${bookmarkUrl}\n\`\`\``));
   assert.ok(details.includes(`\n${url}\n`));
   assert.ok(files['index.html'].includes(`content="0; url=${url}"`));
   assert.ok(files['index.html'].includes(`href="${url}"`));

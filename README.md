@@ -23,7 +23,11 @@ The bookmark selects **Medium** and **Xhigh** for each model.
 <details>
 <summary>URL details</summary>
 
-**Proxy URL (stable bookmark):** <https://oliveiram1.github.io/llm-comparison-links/>
+**Proxy URL (stable bookmark):**
+
+```text
+https://oliveiram1.github.io/llm-comparison-links/
+```
 
 **Destination URL (this revision):**
 
