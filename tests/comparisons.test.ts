@@ -26,21 +26,14 @@ const points = [
 ];
 const catalogDate = new Date('2026-12-29T23:59:59-05:00');
 
-test('bookmarks only Medium and Xhigh and keeps every shared variant for recommendations', () => {
+test('bookmarks only shared Medium and Xhigh settings', () => {
   const result = compare([...catalog, { id: 'auto' }, { id: 'beta-2', policy: { state: 'disabled' } }], options);
   assert.deepEqual(result, {
     ids: ['alpha-1.2', 'beta', 'gamma', 'unlisted'],
     bookmark: ['alpha-1-2-medium', 'beta-medium', 'beta'],
-    all: ['alpha-1-2', 'alpha-1-2-medium', 'alpha-1-2-non-reasoning', 'beta', 'beta-medium', 'gamma'],
     unmatched: ['unlisted'],
     singleBookmarkEffort: ['alpha-1.2'],
     otherEffortsOnly: ['gamma'],
-    variantsByModel: new Map([
-      ['alpha-1.2', ['alpha-1-2', 'alpha-1-2-non-reasoning', 'alpha-1-2-medium']],
-      ['beta', ['beta', 'beta-medium']],
-      ['gamma', ['gamma']],
-      ['unlisted', []],
-    ]),
   });
   assert.deepEqual(compare(catalog.toReversed(), options), result);
 });
@@ -49,17 +42,17 @@ test('selects the suffixed Xhigh setting when the base option is Max', () => {
   const model = { ...catalog[0], supportedReasoningEfforts: ['max', 'xhigh'] };
   const result = compare([model], new Map([...options, ['alpha-1-2-xhigh', 'Xhigh']]));
   assert.deepEqual(result.bookmark, ['alpha-1-2-xhigh']);
-  assert.deepEqual(result.all, ['alpha-1-2', 'alpha-1-2-xhigh']);
 });
 
 test('excludes unsupported base efforts and accepts models without effort settings', () => {
   const result = compare([
     { id: 'alpha-1.2', supportedReasoningEfforts: ['medium'] },
     { id: 'beta-2' },
+    { id: 'gamma', supportedReasoningEfforts: ['medium'] },
   ], options);
-  assert.deepEqual(result.all, ['alpha-1-2-medium', 'beta-2']);
   assert.deepEqual(result.bookmark, ['alpha-1-2-medium']);
   assert.deepEqual(result.otherEffortsOnly, ['beta-2']);
+  assert.deepEqual(result.unmatched, ['gamma']);
 });
 
 test('rejects empty results, ambiguous matches and missing README markers', () => {
@@ -85,11 +78,11 @@ test('generates only one bookmark redirect', () => {
   assert.ok(readme.includes('**Other efforts only (omitted from bookmark):** `gamma`.'));
   assert.ok(readme.includes('**Ingka / IKEA catalog as of December 30, 2026 (UTC):** 4 models available'));
   assert.ok(readme.includes('**No match in Artificial Analysis:** `unlisted`.'));
-  assert.ok(readme.includes('| Model | Recommendation | Suggested task |'));
-  assert.ok(readme.includes('| **Alpha 1.2** | **Highly recommend** | Medium complexity |'));
-  assert.ok(readme.includes('| **Beta** | **Recommend** | Medium complexity |'));
-  assert.ok(readme.includes('| **Gamma** | **Avoid** | Low complexity |'));
-  assert.ok(readme.includes('| `unlisted` | **Not rated** | N/A |'));
+  assert.ok(readme.includes('| Model | Effort | Index | Cost/task |'));
+  assert.ok(readme.includes('| Alpha 1.2 | Medium | 40 | $0.50 |'));
+  assert.ok(readme.includes('| Beta | Xhigh | 42 | $1.20 |'));
+  assert.ok(readme.includes('**Selected settings without a plotted result:** `beta-medium`.'));
+  assert.doesNotMatch(readme, /Model recommendations|\| Alpha 1\.2 \| Max \||\| Gamma \| High \|/i);
   const url = chartUrl(result.bookmark);
   assert.ok(files['index.html'].includes(`content="0; url=${url}"`));
   assert.ok(files['index.html'].includes(`href="${url}"`));

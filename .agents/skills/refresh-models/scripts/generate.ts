@@ -38,15 +38,7 @@ async function refresh() {
       viewport: { width: 1280, height: 1050 }, deviceScaleFactor: 2, colorScheme: 'light',
     }), result.bookmark);
     const screenshot = await bookmark.locator('.recharts-wrapper').screenshot({ animations: 'disabled' });
-    const bookmarkPoints = await readPoints(bookmark, result.bookmark, optionsById);
-    await bookmark.page().close();
-    const all = await openComparison(await browser.newPage({ viewport: { width: 1680, height: 1140 } }), result.all);
-    const points = await readPoints(all, result.all, optionsById);
-    const shared = points.filter(point => result.bookmark.includes(point.slug));
-    if (shared.length !== bookmarkPoints.length || shared.some(point => !bookmarkPoints.some(other =>
-      point.slug === other.slug && point.score === other.score && point.cost === other.cost))) {
-      throw new Error('Bookmark and full benchmark charts disagree.');
-    }
+    const points = await readPoints(bookmark, result.bookmark, optionsById);
     return { result, screenshot, points, catalogDate };
   } finally {
     await browser.close();

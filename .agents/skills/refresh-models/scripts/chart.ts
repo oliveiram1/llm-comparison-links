@@ -1,6 +1,5 @@
 import type { Locator, Page } from 'playwright-core';
-import { baseEffort, chart, chartUrl } from './comparisons.ts';
-import type { Benchmark } from './recommendations.ts';
+import { baseEffort, chart, chartUrl, type Benchmark } from './comparisons.ts';
 
 export function parseTooltip(text: string, selected: string[], options: Map<string, string>): Benchmark {
   const [label, costAxis, price, scoreAxis, value] = text.split('\n');

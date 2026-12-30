@@ -1,6 +1,6 @@
 # LLM Comparison Links
 
-A bookmarkable [Artificial Analysis](https://artificialanalysis.ai) comparison for Ingka / IKEA coworkers. Each refresh filters the chart to models available to our GitHub Copilot account. Use the [model recommendations](#model-recommendations) to pick a model for your task.
+A bookmarkable [Artificial Analysis](https://artificialanalysis.ai) comparison for Ingka / IKEA coworkers. Each refresh filters the chart to models available to our GitHub Copilot account.
 
 <!-- comparisons:start -->
 
@@ -19,52 +19,14 @@ The bookmark selects **Medium** and **Xhigh** for each model where those efforts
 
 **No match in Artificial Analysis:** `mai-code-2-flash`.
 
-## Model recommendations
-
-Recommendations compare benchmark score and cost. Suggested tasks range from routine edits to complex work.
-
-| Model | Recommendation | Suggested task |
-| :--- | :--- | :--- |
-| **GPT-6 Luna** | **Highly recommend** | Low complexity |
-| **GPT-6.1 Terra** | **Highly recommend** | Low complexity |
-| **GPT-6.2 Sol** | **Highly recommend** | Medium complexity |
-| **GPT-6.3 Astra** | **Highly recommend** | Xhigh complexity |
-| **Claude Sonnet 5.6** | **Recommend** | Medium complexity |
-| **Gemini 4 Neon** | **Recommend** | Xhigh complexity |
-| **Claude Haiku 5.5** | **Avoid** | Low complexity |
-| **Claude Opus 5.5** | **Avoid** | Medium complexity |
-| **Claude Sonnet 5.5** | **Avoid** | Medium complexity |
-| **Gemini 4 Hydrogen** | **Avoid** | Medium complexity |
-| **Gemini Helium** | **Avoid** | High complexity |
-| `claude-sonnet-5` | **Not rated** | N/A |
-| `gpt-5.3-codex` | **Not rated** | N/A |
-| `gpt-5.6-luna` | **Not rated** | N/A |
-| `gpt-5.6-sol` | **Not rated** | N/A |
-| `mai-code-2` | **Not rated** | N/A |
-| `mai-code-2-flash` | **Not rated** | N/A |
-
-<details>
-<summary>How to read the recommendations</summary>
-
-- **Highly recommend:** No other setting scores higher at the same or lower cost, or matches its score for less.
-- **Recommend:** Reaches at least 85% of the best score at the same or lower cost, and no setting matches or beats its score for half the price or less.
-- **Avoid:** No measured effort meets either recommendation standard.
-- **Not rated:** None of the matched efforts has both a score and a cost on the chart.
-
-For each model, the suggestion uses the cheapest effort in its best rating that scores at least 85% of the model's highest score at that rating.
-
-**Suggested task** is a rough guide based on the Index: **Low complexity** for routine edits (below 40), **Medium complexity** for everyday coding (40 to under 50), **High complexity** for complex work (50 to under 55), and **Xhigh complexity** for the most demanding work (55 or higher).
-
-</details>
-
-Recommendations consider every shared effort with benchmark data, including settings outside the bookmark. Costs are benchmark averages in USD. Your Copilot bill depends on usage and pricing. Coding makes up [25% of the index](https://artificialanalysis.ai/methodology/intelligence-benchmarking), so test these settings on your own tasks.
-
 <details>
 <summary>View the chart and scores</summary>
 
 [![Artificial Analysis scatter plot of Intelligence Index against cost per task. Open the interactive comparison.](data/comparison.png)][comparison]
 
 Higher scores appear toward the top. Lower costs appear on the left. Faded dots are reference points.
+
+Costs are benchmark averages in USD. Your Copilot bill depends on usage and pricing.
 
 | Model | Effort | Index | Cost/task |
 | :--- | :--- | ---: | ---: |
@@ -98,9 +60,9 @@ Higher scores appear toward the top. Lower costs appear on the left. Faded dots 
 
 [comparison]: https://oliveiram1.github.io/llm-comparison-links/
 
-## How to update the table
+## How to refresh the comparison
 
-Run `@refresh-models` in OpenCode or `/refresh-models` in Copilot CLI. The [refresh skill](.agents/skills/refresh-models/SKILL.md) uses your signed-in account, checks the chart in Chrome and updates the screenshot and recommendations. It commits and pushes changes to your current branch. The chart behind the bookmark updates when the changes reach `main`.
+Run `@refresh-models` in OpenCode or `/refresh-models` in Copilot CLI. The [refresh skill](.agents/skills/refresh-models/SKILL.md) uses your signed-in account, checks the chart in Chrome, and updates the screenshot and benchmark table. It commits and pushes changes to your current branch. The chart behind the bookmark updates when the changes reach `main`.
 
 <details>
 <summary>Preview locally without publishing</summary>
