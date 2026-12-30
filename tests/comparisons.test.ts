@@ -53,34 +53,42 @@ test('rejects empty results, ambiguous matches and missing README markers', () =
   assert.throws(() => compare(catalog, new Map()), /No Copilot models/);
   assert.throws(() => compare([{ id: 'gamma', supportedReasoningEfforts: ['high'] }], options), /No Copilot models have a shared Medium or Xhigh setting/);
   assert.throws(() => compare([...catalog, { id: 'alpha-1-2' }], options), /same option/);
-  assert.throws(() => render('handwritten', compare(catalog, options), catalogDate), /Missing comparison section/);
+  assert.throws(() => render('handwritten', compare(catalog, options), catalogDate), /Missing or invalid Ingka comparison section/);
 });
 
-test('generates a dated bookmark card and one redirect', () => {
-  const refs = '\n[guide]: https://example.com/project/';
-  const input = `Intro\n<!-- comparisons:start -->\n<details><summary>View the chart and scores</summary></details>\n<!-- comparisons:end -->${refs}`;
+test('refreshes the IKEA proxy section and leaves neighboring entries in place', () => {
+  const before = 'Intro\n<!-- comparisons:start -->\n';
+  const after = [
+    '',
+    '<!-- comparisons:another:start -->',
+    '## Another comparison',
+    '[Open comparison](https://example.com/)',
+    '<!-- comparisons:another:end -->',
+    '<!-- comparisons:end -->',
+  ].join('\n');
+  const input = `${before}<!-- comparisons:ingka:start -->\nOutdated comparison\n<!-- comparisons:ingka:end -->${after}`;
   const result = compare(catalog, options);
   const files = render(input, result, catalogDate);
   const readme = files['README.md'];
-  assert.ok(readme.startsWith('Intro\n') && readme.endsWith(refs));
+  assert.ok(readme.startsWith(before) && readme.endsWith(after));
   assert.deepEqual(render(readme, result, catalogDate), files);
-  assert.ok(readme.includes('## Model Comparison Link'));
-  const [card] = readme.match(/^> \[!TIP\](?:\n>.*)+/m) ?? [];
-  assert.ok(card?.includes('**[Open the live comparison][comparison]**'));
-  assert.ok(card.includes('> **Updated December 30, 2026 (UTC)**'));
-  assert.ok(card.includes('> 2 of 4 models included in comparison.'));
-  assert.match(card, /^> \[!\[[^\]]+\]\(data\/comparison\.png\)\]\[comparison\]$/m);
-  assert.ok(readme.includes('**Available in Copilot but omitted from the bookmark:** `gamma`, `unlisted`.'));
-  assert.doesNotMatch(readme, /View the chart and scores|Cost\/task|`alpha-1\.2`/i);
+  const misplacedEnd = input.replace('\n<!-- comparisons:ingka:end -->', '') + '\n<!-- comparisons:ingka:end -->';
+  assert.throws(() => render(misplacedEnd, result, catalogDate), /Missing or invalid Ingka comparison section/);
+  assert.match(readme, /^## IKEA Copilot subscription$/m);
+  assert.ok(readme.includes('[Open IKEA Copilot comparison][ikea-bookmark]'));
+  assert.ok(readme.includes('**2 of 4 models** · Updated December 30, 2026 UTC'));
+  assert.match(readme, /^\[!\[[^\]]+\]\(data\/comparison\.png\)\]\[ikea-bookmark\]$/m);
+  assert.ok(readme.includes('Omitted: `gamma`, `unlisted`.'));
+  assert.doesNotMatch(readme, /Outdated comparison|`alpha-1\.2`/);
   const url = chartUrl(result.bookmark);
-  const [, details] = readme.match(/<details>\n<summary>URL details<\/summary>([\s\S]*?)<\/details>/) ?? [];
-  const bookmarkUrl = readme.match(/^\[comparison\]: (\S+)$/m)?.[1];
-  assert.ok(bookmarkUrl);
-  assert.ok(details?.includes(`**Proxy URL (stable bookmark):**\n\n\`\`\`text\n${bookmarkUrl}\n\`\`\``));
-  assert.ok(details.includes(`\n${url}\n`));
-  assert.ok(files['index.html'].includes(`content="0; url=${url}"`));
-  assert.ok(files['index.html'].includes(`href="${url}"`));
+  const bookmarkUrl = readme.match(/^\[ikea-bookmark\]: (\S+)$/m)?.[1];
+  assert.equal(bookmarkUrl, 'https://oliveiram1.github.io/llm-comparison-links/ingka/');
+  const [details] = readme.match(/<details>\n<summary>URL details<\/summary>[\s\S]*?<\/details>/) ?? [];
+  assert.ok(details?.includes(`**Proxy URL (bookmark this)**\n\n\`\`\`text\n${bookmarkUrl}\n\`\`\``));
+  assert.ok(details.includes(`**Current destination**\n\n\`\`\`text\n${url}\n\`\`\``));
+  assert.ok(files['ingka/index.html'].includes(`content="0; url=${url}"`));
+  assert.ok(files['ingka/index.html'].includes(`href="${url}"`));
   assert.equal(new URL(url).searchParams.get('models'), 'alpha-1-2-medium,beta-medium,beta');
   assert.equal(new URL(url).hash, '#intelligence-index-vs-cost-per-task-chart');
-  assert.deepEqual(Object.keys(files).toSorted(), ['README.md', 'data/models.json', 'index.html']);
+  assert.deepEqual(Object.keys(files).toSorted(), ['README.md', 'data/models.json', 'ingka/index.html']);
 });

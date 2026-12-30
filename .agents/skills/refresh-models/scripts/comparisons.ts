@@ -2,7 +2,7 @@ import type { Model } from '@microsoft/copilot-sdk';
 
 export const chart = 'intelligence-index-vs-cost-per-task-chart';
 export const site = 'https://artificialanalysis.ai/models';
-const bookmarkUrl = 'https://oliveiram1.github.io/llm-comparison-links/';
+const bookmarkUrl = 'https://oliveiram1.github.io/llm-comparison-links/ingka/';
 
 type CatalogEntry = Pick<Model, 'id' | 'policy' | 'supportedReasoningEfforts'>;
 const bookmarkEfforts = ['medium', 'xhigh'];
@@ -98,53 +98,39 @@ function modelList(ids: string[]) {
 }
 
 export function render(readme: string, result: ReturnType<typeof compare>, catalogDate: Date) {
-  const start = '<!-- comparisons:start -->';
-  const end = '<!-- comparisons:end -->';
-  const section = /<!-- comparisons:start -->[\s\S]*?<!-- comparisons:end -->/;
-  if (!section.test(readme)) throw new Error('Missing comparison section in README.md');
+  const start = '<!-- comparisons:ingka:start -->';
+  const end = '<!-- comparisons:ingka:end -->';
+  const startIndex = readme.indexOf(start);
+  const endIndex = readme.indexOf(end);
+  if (startIndex < 0 || endIndex < startIndex + start.length ||
+      readme.slice(startIndex + start.length, endIndex).includes('<!-- comparisons:')) {
+    throw new Error('Missing or invalid Ingka comparison section in README.md');
+  }
   const url = chartUrl(result.bookmark);
   const includedModelCount = result.ids.length - result.omitted.length;
   const date = catalogDate.toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' });
+  const effortNote = 'Medium and Xhigh reasoning settings where available.';
+  const omittedNote = result.omitted.length ? ` Omitted: ${modelList(result.omitted)}.` : '';
   const content = [
     start,
-    '## Model Comparison Link',
-    [
-      '> [!TIP]',
-      '> **[Open the live comparison][comparison]**',
-      '>',
-      `> **Updated ${date} (UTC)**\\`,
-      `> ${includedModelCount} of ${result.ids.length} models included in comparison.`,
-      '>',
-      `> [![Open the live comparison: Copilot model intelligence vs. cost per task](${chartImagePath})][comparison]`,
-      '>',
-      '> Bookmark the live link. Its URL stays the same as the catalog changes.',
-    ].join('\n'),
-    'The bookmark selects **Medium** and **Xhigh** for each model.',
-    result.omitted.length && `**Available in Copilot but omitted from the bookmark:** ${modelList(result.omitted)}.`,
-    [
-      '<details>',
-      '<summary>URL details</summary>',
-      '',
-      '**Proxy URL (stable bookmark):**',
-      '',
-      '```text',
-      bookmarkUrl,
-      '```',
-      '',
-      '**Destination URL (this revision):**',
-      '',
-      '```text',
-      url,
-      '```',
-      '',
-      '</details>',
-    ].join('\n'),
-    `[comparison]: ${bookmarkUrl}`,
+    '## IKEA Copilot subscription',
+    'Compare model intelligence and cost per task on Artificial Analysis.',
+    '**[Open IKEA Copilot comparison][ikea-bookmark]**',
+    `**${includedModelCount} of ${result.ids.length} models** · Updated ${date} UTC`,
+    effortNote + omittedNote,
+    `[![Copilot model intelligence vs. cost per task](${chartImagePath})][ikea-bookmark]`,
+    '<details>\n<summary>URL details</summary>',
+    '**Proxy URL (bookmark this)**',
+    `\`\`\`text\n${bookmarkUrl}\n\`\`\``,
+    '**Current destination**',
+    `\`\`\`text\n${url}\n\`\`\``,
+    '</details>',
+    `[ikea-bookmark]: ${bookmarkUrl}`,
     end,
-  ].filter(Boolean).join('\n\n');
+  ].join('\n\n');
   return {
-    'README.md': readme.replace(section, () => content),
+    'README.md': readme.slice(0, startIndex) + content + readme.slice(endIndex + end.length),
     'data/models.json': JSON.stringify(result.ids, null, 2) + '\n',
-    'index.html': redirect('Compare Copilot models', url),
+    'ingka/index.html': redirect('Compare IKEA Copilot models', url),
   };
 }
