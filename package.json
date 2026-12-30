@@ -1,0 +1,14 @@
+{
+  "name": "ikea-model-tracker",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "refresh": "node .agents/skills/refresh-models/scripts/generate.ts",
+    "test": "node --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "@microsoft/copilot-sdk": "2.0.16",
+    "playwright-core": "1.66.1"
+  }
+}
