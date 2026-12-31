@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="56" viewBox="0 0 800 112">
+  <title>Open the comparison directory</title>
+  <rect width="800" height="112" rx="16" fill="#56ef9f"/>
+  <g fill="#073c2b">
+    <text x="34" y="69" font-family="system-ui, sans-serif" font-size="38" font-weight="600">Open the comparison directory</text>
+    <circle cx="740" cy="56" r="36"/>
+  </g>
+  <path d="M727 69l26-26m-25 0h25v25" fill="none" stroke="#56ef9f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
