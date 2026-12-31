@@ -1,8 +1,9 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { CopilotClient } from '@microsoft/copilot-sdk';
 import { chromium } from 'playwright-core';
 import { openComparison, readPoints } from './chart.ts';
-import { chart, chartImagePath, compare, render, site, summary } from './comparisons.ts';
+import { chart, compare, site, summary } from './comparisons.ts';
+import { saveComparison } from './save.ts';
 
 const pngSignature = '89504e470d0a1a0a';
 
@@ -45,15 +46,14 @@ async function refresh() {
     ]);
     const image = readFileSync(await download.path());
     if (image.subarray(0, 8).toString('hex') !== pngSignature) throw new Error('Chart download is not a PNG image.');
-    await readPoints(bookmark, result.bookmark, optionsById);
-    return { result, image, catalogDate };
+    const points = await readPoints(bookmark, result.bookmark, optionsById);
+    return { result, points, optionsById, image, catalogDate };
   } finally {
     await browser.close();
   }
 }
 
-const { result, image, catalogDate } = await refresh();
-const files = render(readFileSync('index.html', 'utf8'), result, catalogDate);
-for (const [path, content] of Object.entries(files)) writeFileSync(path, content);
-writeFileSync(chartImagePath, image);
-console.log(summary(result));
+const comparison = await refresh();
+const changed = saveComparison(process.cwd(), comparison);
+console.log(summary(comparison.result));
+if (!changed) console.log('Catalog, selected settings and benchmarks unchanged. No files updated.');
