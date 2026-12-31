@@ -4,11 +4,64 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LLM Comparison Links</title>
+  <link rel="stylesheet" href="./assets/directory.css">
+  <script src="./assets/copy-link.js" defer></script>
 </head>
 <body>
-  <main>
-    <h1>LLM Comparison Links</h1>
-    <p><a href="./ingka/">Open IKEA Copilot comparison</a></p>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="link" viewBox="0 0 24 24"><path d="m9 15 6-6M10 7l3-3a5 5 0 0 1 7 7l-3 3m-3 3-3 3a5 5 0 0 1-7-7l3-3"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  </svg>
+
+  <header class="wrap">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true">
+        <path d="m11 21 10-10M13 7l3-3a8.5 8.5 0 0 1 12 12l-3 3m-6 6-3 3A8.5 8.5 0 0 1 4 16l3-3"/>
+      </svg>
+      LLM Comparison Links
+    </div>
+    <a href="https://github.com/oliveiram1/llm-comparison-links">GitHub <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+  </header>
+
+  <main class="wrap">
+    <div class="intro">
+      <h1>Compare model intelligence and cost per task on Artificial Analysis.</h1>
+      <p>Bookmark or share a link. It stays the same when the model list changes.</p>
+    </div>
+
+    <article class="comparison" aria-labelledby="ingka-title">
+      <div class="layout">
+        <div>
+          <h2 id="ingka-title">IKEA Copilot</h2>
+          <div class="permalink">
+            <svg class="icon" aria-hidden="true"><use href="#link"/></svg>
+            <code id="ingka-address">https://<wbr>oliveiram1.github.io/<wbr>llm-comparison-links/<wbr>ingka/</code>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" command="--copy" commandfor="ingka-address" aria-describedby="ingka-title" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#copy"/></svg><span>Copy link</span>
+          </button>
+          <a class="open" href="./ingka/" aria-describedby="ingka-title">Open comparison <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+      </div>
+      <p role="status"></p>
+      <details>
+        <!-- comparisons:ingka:start -->
+        <summary>
+          <span>15 of 17 models</span>
+          <time datetime="2026-12-30">Updated Dec 30, 2026</time>
+          <span class="more">Chart &amp; details <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></span>
+        </summary>
+        <p>Medium and Xhigh reasoning settings where available. Omitted: <code>mai-code-2</code>, <code>mai-code-2-flash</code>.</p>
+        <!-- comparisons:ingka:end -->
+        <a class="chart" href="./data/comparison.png">
+          <img src="./data/comparison.png" alt="Intelligence Index versus cost per task for IKEA Copilot models. Open the full-size chart." width="2464" height="1136" loading="lazy">
+        </a>
+      </details>
+    </article>
   </main>
 </body>
 </html>

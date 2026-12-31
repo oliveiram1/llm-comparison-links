@@ -2,7 +2,6 @@ import type { Model } from '@microsoft/copilot-sdk';
 
 export const chart = 'intelligence-index-vs-cost-per-task-chart';
 export const site = 'https://artificialanalysis.ai/models';
-const bookmarkUrl = 'https://oliveiram1.github.io/llm-comparison-links/ingka/';
 
 type CatalogEntry = Pick<Model, 'id' | 'policy' | 'supportedReasoningEfforts'>;
 const bookmarkEfforts = ['medium', 'xhigh'];
@@ -93,43 +92,35 @@ export function summary(result: ReturnType<typeof compare>) {
 
 export const chartImagePath = 'data/comparison.png';
 
-function modelList(ids: string[]) {
-  return ids.map(id => `\`${id}\``).join(', ');
-}
-
-export function render(readme: string, result: ReturnType<typeof compare>, catalogDate: Date) {
+function replaceSection(source: string, content: string) {
   const start = '<!-- comparisons:ingka:start -->';
   const end = '<!-- comparisons:ingka:end -->';
-  const startIndex = readme.indexOf(start);
-  const endIndex = readme.indexOf(end);
+  const startIndex = source.indexOf(start);
+  const endIndex = source.indexOf(end);
   if (startIndex < 0 || endIndex < startIndex + start.length ||
-      readme.slice(startIndex + start.length, endIndex).includes('<!-- comparisons:')) {
-    throw new Error('Missing or invalid Ingka comparison section in README.md');
+      source.lastIndexOf(start) !== startIndex || source.lastIndexOf(end) !== endIndex ||
+      source.slice(startIndex + start.length, endIndex).includes('<!-- comparisons:')) {
+    throw new Error('Missing or invalid Ingka comparison section in index.html');
   }
+  return source.slice(0, startIndex + start.length) + content + source.slice(endIndex);
+}
+
+export function render(homepage: string, result: ReturnType<typeof compare>, catalogDate: Date) {
   const url = chartUrl(result.bookmark);
-  const includedModelCount = result.ids.length - result.omitted.length;
-  const date = catalogDate.toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' });
-  const effortNote = 'Medium and Xhigh reasoning settings where available.';
-  const omittedNote = result.omitted.length ? ` Omitted: ${modelList(result.omitted)}.` : '';
-  const content = [
-    start,
-    '## IKEA Copilot subscription',
-    'Compare model intelligence and cost per task on Artificial Analysis.',
-    '**[Open IKEA Copilot comparison][ikea-bookmark]**',
-    `**${includedModelCount} of ${result.ids.length} models** · Updated ${date} UTC`,
-    effortNote + omittedNote,
-    `[![Copilot model intelligence vs. cost per task](${chartImagePath})][ikea-bookmark]`,
-    '<details>\n<summary>URL details</summary>',
-    '**Proxy URL (bookmark this)**',
-    `\`\`\`text\n${bookmarkUrl}\n\`\`\``,
-    '**Current destination**',
-    `\`\`\`text\n${url}\n\`\`\``,
-    '</details>',
-    `[ikea-bookmark]: ${bookmarkUrl}`,
-    end,
-  ].join('\n\n');
+  const coverage = `${result.ids.length - result.omitted.length} of ${result.ids.length} models`;
+  const date = catalogDate.toLocaleDateString('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
+  const omitted = result.omitted.map(id => `<code>${id}</code>`).join(', ');
+  const omittedNote = omitted ? ` Omitted: ${omitted}.` : '';
+  const details = `
+        <summary>
+          <span>${coverage}</span>
+          <time datetime="${catalogDate.toISOString().slice(0, 10)}">Updated ${date}</time>
+          <span class="more">Chart &amp; details <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></span>
+        </summary>
+        <p>Medium and Xhigh reasoning settings where available.${omittedNote}</p>
+        `;
   return {
-    'README.md': readme.slice(0, startIndex) + content + readme.slice(endIndex + end.length),
+    'index.html': replaceSection(homepage, details),
     'data/models.json': JSON.stringify(result.ids, null, 2) + '\n',
     'ingka/index.html': redirect('Compare IKEA Copilot models', url),
   };

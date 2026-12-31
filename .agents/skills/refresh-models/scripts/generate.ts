@@ -53,7 +53,7 @@ async function refresh() {
 }
 
 const { result, image, catalogDate } = await refresh();
-const files = render(readFileSync('README.md', 'utf8'), result, catalogDate);
+const files = render(readFileSync('index.html', 'utf8'), result, catalogDate);
 for (const [path, content] of Object.entries(files)) writeFileSync(path, content);
 writeFileSync(chartImagePath, image);
 console.log(summary(result));
