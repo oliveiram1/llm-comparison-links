@@ -36,6 +36,8 @@ export function saveComparison(directory: string, comparison: Comparison) {
     return false;
   }
 
+  // Invalidate the baseline so interrupted catalog-only updates are retried too.
+  writeFileSync(path(snapshotPath), '');
   for (const [name, content] of Object.entries(files)) writeFileSync(path(name), content);
   writeFileSync(path(chartImagePath), comparison.image);
   // Save the baseline last so a retry can finish an interrupted update.
