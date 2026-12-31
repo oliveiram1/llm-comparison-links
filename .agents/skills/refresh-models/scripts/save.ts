@@ -31,7 +31,10 @@ export function saveComparison(directory: string, comparison: Comparison) {
   const snapshot = benchmarks(comparison);
   const snapshotPath = 'data/benchmarks.json';
 
+  const withoutDate = (content: string) =>
+    content.replace(/<time datetime="[^"]+">Updated [^<]+<\/time>/g, '');
   if (matches(snapshotPath, snapshot) && matches('data/models.json', files['data/models.json']) &&
+      withoutDate(homepage) === withoutDate(files['index.html']) &&
       matches('ingka/index.html', files['ingka/index.html']) && existsSync(path(chartImagePath))) {
     return false;
   }
